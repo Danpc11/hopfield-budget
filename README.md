@@ -161,26 +161,27 @@ from hopfield.sigp import wall_curve
 wall_curve(m=3, F=20.0, J0_list=[3e-3, 1e-2, 2e-2, 4e-2], starts=3, sweeps=2)
 ```
 
-### Open
+### Settled (December 2026)
 
-At $m=3$ the signomial route runs where the branch and bound returned nothing.
-With three starts the values sat 4.8 times above the wall $1/F^3$; with 48 they
-fall to 1.21, and 300 starts at the same throughput return the identical value,
-so that point is converged. The curve is monotone throughout.
+The three items left open at $m=3$ are closed; details and tables in
+[THEORY.md](THEORY.md), section 9.
 
-Two questions remain open there. Whether the $m=3$ wall reaches $1/F^3$ as the
-throughput goes to zero is not settled: over $J_0$ from $10^{-4}$ to
-$3\times10^{-3}$ the ratio falls only from 1.075 to 1.266, and a fit with a free
-floor is not identifiable over that range (the same fit applied to $m=2$, where
-the law requires a floor of exactly 1, returns 0.90). And $J_c(m=3)$ is not
-located: the grid has not reached close enough to the divergence.
+- **The $m=3$ wall reaches $1/F^3$.** The plateau at 1.075 was the log-rate box
+  $[-9,9]$; with the box widened the ratio is 1.0038 at $J_0=10^{-6}$, and
+  $\varepsilon F^3-1\approx3.9\,J_0^{1/2}$ at $F=20$.
+- **$J_c$ without a sweep.** By homogeneity,
+  $J_c=A\max_x(\text{fwd}-\text{bwd})/\text{traffic}$, with no error
+  constraint (`hopfield/collapse.py`). It reproduces the closed form at $m=2$ to
+  $10^{-5}$ and runs at $m=4$ in seconds, where the wall itself does not.
+- **$J_c$ rises with $m$: S5 fails.** 0.1748, 0.3175, 0.3324 for $m=2,3,4$ at
+  $F=20$, tending to $A/3$. The complete template lets the network skip a stage
+  at collapse (at $m=3$ it runs $0\to2\to3$ with error $1/F$), so more stages
+  are optional shortcuts, not a longer cycle.
 
-So the behaviour of $J_c$ with $m$, the content of criterion S5, is still
-unverified, and the traffic count has not been redone for $m>2$. Settling it
-needs throughputs two decades below the current range and a value of $m_{}=4$,
-which `Posy` can now reach: evaluating the posynomials directly overflowed at
-$m=4$, where the tree monomials reach degree four over log-rates of order nine,
-so `log_value` uses log-sum-exp and condensation computes its weights in logs.
+```python
+from hopfield.collapse import jc_multistart
+jc_multistart(m=4, F=20.0, starts=24)["Jc"]     # 0.3324, about 10 s
+```
 
 ## Verdict pipeline
 
@@ -196,7 +197,8 @@ seeing the data) and prints the falsifiable prediction with its power estimate.
 
 Without a sweep: E1 passes ($|E-1| = 1.1\times10^{-16}$, fixed window), E2 passes
 (0 negative cases in 20,000 draws), E3 passes, L1 passes ($E=3.75$, Morrison
-1993), L2 passes. Saturation reports NO DATA until the sweep runs.
+1993), L2 passes. S5 is evaluated directly with `collapse.py` and fails; the
+rest of saturation reports NO DATA until the sweep runs.
 
 ## Conventions enforced in code
 

@@ -177,3 +177,19 @@ def test_bb_status_is_three_valued():
         seen.add(P.solve(max_nodes=12, seed=0)["status"])
     assert seen <= {FEASIBLE, PROVEN_INFEASIBLE, UNDETERMINED}
     assert FEASIBLE in seen                       # the loose requirement must be solvable
+
+
+def test_collapse_reproduces_closed_form_at_m2():
+    """J_c = A max (fwd - bwd)/traffic must equal A / min_r L(r) at m=2."""
+    from hopfield.collapse import jc_multistart
+    for F in (20.0, 50.0):
+        r = jc_multistart(2, F, starts=16)
+        assert abs(r["Jc"] / an.Jc(F) - 1) < 1e-4
+
+
+def test_collapse_m3_is_above_m2():
+    """The complete m=3 graph contains a path that skips a stage, so J_c rises:
+    0.3175 = 1/(3 + 3/F) at F=20, with error exactly 1/F."""
+    from hopfield.collapse import jc_multistart
+    r = jc_multistart(3, 20.0, starts=16)
+    assert abs(r["Jc"] - 1 / (3 + 3 / 20)) < 1e-4

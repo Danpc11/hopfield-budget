@@ -74,6 +74,7 @@ def saturation(results_dir):
     if not files:
         for c in ("S0", "S1", "S2", "S3", "S4", "S5", "A1", "A2"):
             verdicts[c] = (SKIP, "no sweep results found")
+        verdicts["S5"] = s5_direct()
         return verdicts, data
 
     recs = []
@@ -178,6 +179,8 @@ def saturation(results_dir):
                         f"J_c(m=3)={Jc[(3,F)]:.4f}  {'goes down' if good else 'does NOT go down'}")
     verdicts["S5"] = (SKIP if not any5 else (OK if ok5 else FAIL),
                       "\n".join(det5) if det5 else "m=3 missing from the sweep")
+    if not any5:
+        verdicts["S5"] = s5_direct(sorted({k[1] for k in data}) or (20.0, 50.0))
     # A1/A2: test against the CLOSED-FORM LAW, which has no free parameter
     detA1, detA2, okA1, okA2, any_a = [], [], True, True, False
     for (m, F), d in data.items():
@@ -272,6 +275,24 @@ def prediction(p):
  Internal control: the same replication timing axis has been measured in human
  tumours in other work, and the comparison is INSIDE one genome. So viability
  censoring and detection bias cancel out.""")
+
+
+def s5_direct(Fs=(20.0, 50.0)):
+    """S5 without the sweep. J_c = A max_x (fwd - bwd)/traffic, which needs no
+    error constraint (hopfield/collapse.py). Exact at m=2, where it reproduces
+    A/min_r L(r); at m=3 any value found is a certified LOWER bound on J_c. So
+    J_c(3) found above the exact J_c(2) decides "does NOT go down" for certain;
+    the opposite outcome would only be indicative."""
+    from hopfield.collapse import jc_multistart
+    det, ok = [], True
+    for F in Fs:
+        j2 = jc_multistart(2, F, starts=32)["Jc"]
+        j3 = jc_multistart(3, F, starts=32)["Jc"]
+        good = j3 < j2
+        ok &= good
+        det.append(f"F={F:g}: J_c(m=2)={j2:.4f} (exact) -> J_c(m=3)>={j3:.4f}  "
+                   f"{'goes down' if good else 'does NOT go down'}  [direct, collapse.py]")
+    return (OK if ok else FAIL, "\n".join(det))
 
 
 def main():

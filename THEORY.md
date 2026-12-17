@@ -400,26 +400,74 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | Residual bias is the search bias | measured | sign negative, magnitude 1% |
 | Epistasis identity and sign constraint | proven | 20 000 draws, none negative |
 | Shared clock is the replication window | hypothesis | single-cell evidence, not derived |
-| $m=3$ wall approaches $1/F^{3}$ | **open** | 1.075 at $J_0=10^{-4}$; floor not identified |
-| Exponent of the approach, $m\ge3$ | **open** | fit not identifiable over 1.5 decades |
-| $J_c$ versus $m$ | **open** | traffic count not redone for $m>2$ |
+| $m=3$ wall approaches $1/F^{3}$ | measured | 1.0038 at $J_0=10^{-6}$; the 1.075 plateau was the $\pm9$ box |
+| Exponent of the approach, $m=3$ | measured | ratio $-1\propto J_0^{0.50}$ over $10^{-6}$–$10^{-4}$ |
+| $J_c=A\max_x(\text{fwd}-\text{bwd})/\text{traffic}$ | derived | homogeneity; reproduces $A/L_{\min}$ at $m=2$ to $10^{-5}$ |
+| $J_c$ rises with $m$ (S5 fails) | measured | 0.1748, 0.3175, 0.3324 for $m=2,3,4$ at $F=20$ |
 | $J_c=A/2(m+1)$, ratio $0.75$ | **retracted** | used $L(0)$, not $\min_r L(r)$ |
 
-### The three open items, concretely
+### The three open items, settled (December 2026)
 
-**Does the $m=3$ wall reach $1/F^{3}$?** Over $J_0$ from $10^{-4}$ to
-$3\times10^{-3}$ the ratio falls only from 1.075 to 1.266. A fit with a free
-floor is not identifiable over that range: applied to $m=2$, where the law
-requires a floor of exactly 1, the same fit returns 0.90. Needs two decades
-lower. If the ratio flattens above 1, the Hopfield limit would be unreachable for
-three stages even at zero throughput, which would be a stronger statement than
-any exponent.
+**Does the $m=3$ wall reach $1/F^{3}$? Yes.** The plateau at 1.075 seen below
+$J_0=10^{-4}$ (flat to four decimals from $10^{-6}$ to $10^{-4}$) is an artefact
+of the log-rate box $[-9,9]$ in `wall_sigp`: at small throughput the optimum
+wants rate ratios beyond $e^{18}$. With the box widened the ratio falls, and it
+saturates at $\pm20$ ($\pm26$ gives the same value to five digits):
 
-**Where is $J_c(m{=}3)$?** The grid has not reached close enough to the
-divergence; a fit for the pole returns the edge of its search range.
+| $J_0$ | box $\pm9$ | box $\pm14$ | box $\pm26$ |
+|---|---|---|---|
+| $10^{-4}$ | 1.0750 | | 1.0392 |
+| $10^{-5}$ | 1.0750 | 1.0126 | 1.0121 |
+| $10^{-6}$ | 1.0750 | | 1.0038 |
+| $10^{-7}$ | | 1.0050 | 1.0012 |
 
-**How does $J_c$ scale with $m$?** Not derived and not measured. This is the
-content of criterion S5 in `verdict.py`, which reports NO DATA.
+The same check at $m=2$ goes from 1.0011 to 1.00004. Below $10^{-7}$ the excess
+stops falling at about $10^{-3}$ and is not monotone (1.0013 at $10^{-9}$, 1.0009
+at $10^{-8}$), which is the noise floor of 32 random starts, not a floor of the
+wall. At $J_0\ge2\times10^{-3}$ the box moves the wall by less than 0.6%
+(1.2089 to 1.2019 at $2.08\times10^{-3}$, 14.06 to 14.03 at $0.115$), so the
+earlier curve stands. Data in `data/dec2026/`, scripts in `checks/` (run from
+the repository root).
+
+**Exponent of the approach.** Over $10^{-6}$–$10^{-4}$, where the excess is above
+the search noise, $\varepsilon F^{3}-1$ is 0.0038, 0.0121, 0.0392: slopes 0.50
+and 0.51 per decade pair, so $\varepsilon F^3-1\approx 3.9\,J_0^{1/2}$ at $F=20$.
+
+**Where is $J_c$, and how does it scale with $m$?** Every posynomial is
+homogeneous in the rates, so $J_0Z\le\text{fwd}-\text{bwd}$ and
+$\text{traffic}\le AZ$ hold together iff $J_0\le A(\text{fwd}-\text{bwd})/\text{traffic}$,
+a scale-free ratio. Hence
+
+$$J_c=A\max_x\frac{\text{fwd}(x)-\text{bwd}(x)}{\text{traffic}(x)},$$
+
+an unconstrained smooth problem with no error constraint (`hopfield/collapse.py`,
+L-BFGS from random starts, exact gradients). At $m=2$ it reproduces
+$A/\min_rL(r)$ to $10^{-5}$ at $F=20$ and $F=50$. Any point it finds is feasible,
+so for $m\ge3$ the value is a certified lower bound on $J_c$.
+
+| $m$ | $J_c$, $F=20$ | $J_c$, $F=50$ | $\varepsilon F$ at $J_c$ |
+|---|---|---|---|
+| 2 | 0.1748 | 0.1818 | 0.49, 0.30 |
+| 3 | 0.3175 $=1/(3+3/F)$ | 0.3268 | 1 (no proofreading) |
+| 4 | 0.3324 | 0.3332 | 0.05, 0.02 |
+
+$J_c$ goes **up** with $m$ and tends to $A/3$. Criterion S5 ("$J_c$ goes down
+from $m=2$ to $m=3$") therefore **fails**, and the failure is certain, because
+the $m=2$ value is exact and the $m=3$ value is a lower bound. The reason is the
+topology: the template is the complete graph on $m+1$ states, so at $m=3$ the
+productive step $(2,3)$ can be reached by $0\to2\to3$, skipping state 1. At
+collapse the network does exactly that, with error $1/F$: it gives up
+proofreading to carry current. Extra stages are optional shortcuts, not a longer
+mandatory cycle. The signomial route confirms it independently: started from the
+collapse point it finds feasible designs at $J_0=0.16$–$0.315$, all above
+$J_c(m{=}2)$. The near-collapse sweep at $m=3$ (`data/dec2026/m3_nearJc.json`)
+rises smoothly from 14.0 at $J_0=0.115$ to 32.0 at $0.16$ with no pole, which is
+why the earlier pole fit returned the edge of its range, and why
+$A/2(m+1)=0.125$ was never a bound on it.
+
+A statement that S5 was meant to test, "a longer mandatory cycle collapses
+earlier", needs a chain topology without the shortcut edges. That is a different
+model, not a repair of this one, and is left out.
 
 One convergence point is settled: at $J_0=2.083\times10^{-3}$ the $m=3$ wall is
 1.2089 with 48 starts and 1.2089 with 300, so that value is converged and the
