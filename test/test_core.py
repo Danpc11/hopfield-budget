@@ -208,3 +208,25 @@ def test_approach_law_m3():
     d, F = 1e-3, 20.0
     J = jmax_at_ratio(3, F, 1 + d, starts=24)["J"]
     assert abs(J / (0.25 * (d / (2 * (1 - 1 / F))) ** 2) - 1) < 0.01
+
+
+def test_series_design_is_the_m2_closed_form():
+    from hopfield.series import j_series_opt
+    for J0 in (1e-3, 1e-2, 0.1):
+        R = float(np.atleast_1d(an.wall(J0, 20.0))[0]) * 400
+        assert abs(j_series_opt(2, 20.0, R - 1) / J0 - 1) < 1e-6
+
+
+def test_series_design_matches_full_search_m3():
+    """Below the shedding onset the full template is the series design."""
+    from hopfield.collapse import jmax_at_ratio
+    from hopfield.series import j_series_opt
+    for d in (1e-2, 1.0):
+        J = jmax_at_ratio(3, 20.0, 1 + d, starts=16)["J"]
+        assert abs(J / j_series_opt(3, 20.0, d) - 1) < 1e-6
+
+
+def test_series_law_all_m():
+    from hopfield.series import j_series_opt, j_law
+    for m in (2, 3, 4, 5):
+        assert abs(j_series_opt(m, 50.0, 1e-4) / j_law(m, 50.0, 1e-4) - 1) < 1e-3

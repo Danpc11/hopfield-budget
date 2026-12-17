@@ -182,6 +182,12 @@ The three items left open at $m=3$ are closed; details and tables in
   at most $J_{\max}=\tfrac A4\,[\delta/((m-1)(1-1/F))]^{m-1}$: exact at $m=2$,
   within 0.2% at $m=3,4$ for $\delta=10^{-3}$, no fitted parameter. Each stage
   slows the approach to the Hopfield limit (THEORY.md, section 10).
+- **The optimum is a chain, exactly.** Near the limit the optimal design is
+  $m-1$ checkpoints in series with equal rejection ratios, written in closed
+  form in `hopfield/series.py`; the full search matches it to $10^{-8}$.
+- **Stage shedding.** Above an error ratio $R^*\approx8.5$ ($m=3$, large $F$)
+  the optimum leaves the chain. With the chain imposed, $J_c$ falls with $m$
+  (0.175, 0.140, 0.119, 0.104 at $F=20$), as S5 expected; free, it rises.
 
 ```python
 from hopfield.collapse import jmax_at_ratio

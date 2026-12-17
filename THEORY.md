@@ -403,8 +403,11 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | $m=3$ wall approaches $1/F^{3}$ | measured | 1.0038 at $J_0=10^{-6}$; the 1.075 plateau was the $\pm9$ box |
 | $J_c=A\max_x(\text{fwd}-\text{bwd})/\text{traffic}$ | derived | homogeneity; reproduces $A/L_{\min}$ at $m=2$ to $10^{-5}$ |
 | $J_c$ rises with $m$ (S5 fails) | measured | 0.1748, 0.3175, 0.3324 for $m=2,3,4$ at $F=20$ |
-| Approach law $\varepsilon F^m-1\simeq(m-1)(1-\tfrac1F)(4J_0/A)^{1/(m-1)}$ | exact $m=2$; measured $m=3,4$ | $J/J_{\rm law}=0.998$–$0.999$ at $\delta=10^{-3}$, $F=20,50$ |
-| Same law for general $m$, proof | **open** | heuristic: $m-1$ checkpoints in series, equal allocation |
+| Approach law $\varepsilon F^m-1\simeq(m-1)(1-\tfrac1F)(4J_0/A)^{1/(m-1)}$ | derived (achievability), all $m$ | exact series design, `hopfield/series.py` |
+| Series design is the global optimum below $R^*$ (converse) | measured | full template equals series to $10^{-8}$, $m=2,3,4$; exact at $m=2$ |
+| Stage shedding above $R^*=\varepsilon F^m$ | measured | $R^*\approx7.1,7.9,8.4$ ($m=3$; $F=20,50,\ge200$); $15.0,17.2$ ($m=4$) |
+| Mandatory chain: $J_c$ falls with $m$ | derived + measured | 0.1748, 0.1402, 0.1190, 0.1041, 0.0928 ($m=2..6$, $F=20$) |
+| Converse for general $m$, proof | **open** | numerical only |
 | $J_c=A/2(m+1)$, ratio $0.75$ | **retracted** | used $L(0)$, not $\min_r L(r)$ |
 
 ### The three open items, settled (December 2026)
@@ -478,8 +481,9 @@ earlier figure of 4.8, obtained with three starts, was a search failure.
 
 ## 10. The approach law
 
-**Status: exact at $m=2$; measured at $m=3,4$ to $0.2\%$ with no fitted
-parameter; the general-$m$ derivation below is a heuristic, not yet a proof.**
+**Status: achievability derived for every $m$ (an explicit design attains the
+law, exactly); the converse, that nothing beats that design, is exact at $m=2$
+and verified numerically to $10^{-8}$ at $m=3,4$, not proven.**
 
 $$\boxed{\;\varepsilon_{\min}(J_0)=F^{-m}\Bigl[1+(m-1)\bigl(1-\tfrac1F\bigr)\Bigl(\frac{4J_0}{A}\Bigr)^{1/(m-1)}+\dots\Bigr]\;}$$
 
@@ -532,6 +536,70 @@ where the signomial route does not. `checks/exponent_law.py`, data in
 The ratio tends to 1 linearly in $\delta$, the next order. One $m=4$ point
 ($F=20$, $\delta=10^{-3}$) needed 192 starts instead of 48; with 48 the search
 returned $6\times10^{-17}$, a search failure, not a feature.
+
+### The series design, exactly
+
+The numerical optimum near the limit has a visible structure. At $m=3$,
+$\delta=10^{-3}$, the rates form the chain $0\to1\to2\to3\to0$ with discards
+$1\to0$ and $2\to0$, and both checkpoints carry the same rejection ratio,
+$e^{7.55}\approx1900$, against $(m-1)(1-1/F)/\delta=1900$. At $m=4$ the chain is
+$0\to2\to1\to3\to4$ (a relabelling) with three ratios $e^{7.96}\approx2860$
+against 2850. `hopfield/series.py` writes this design down in closed form. With
+the forward steps irreversible every transition is counted once, and
+
+$$\varepsilon F^m=\prod_{k=1}^{m-1}\frac{1+r_k}{r_k+1/F},\qquad
+\frac AJ=\frac{\bigl(1+\sum_k\rho^R_k+P_R\bigr)+\bigl(1+\sum_k\rho^W_k+P_W\bigr)}{P_R}$$
+
+with $P_c=\prod_k(1+c\,r_k)^{-1}$ the pass probability and
+$\rho^c_k=\prod_{j<k}(1+c\,r_j)^{-1}$ the probability of reaching checkpoint $k$
+($c=1$ right, $c=F$ wrong). Per binding event each branch makes one binding,
+one transition per checkpoint reached and one release if it passes; for large
+$r_k$ that is two transitions per branch, so $A/J\to4\prod_k(1+r_k)$, which is
+the 4 of the law. Equal $r_k$ minimise $\prod r_k$ at fixed $\sum1/r_k$, and the
+law follows. Since the design is explicit, the law is **achievable for every
+$m$**: $J_{\max}\ge J_{\rm law}(1+O(\delta))$.
+
+**Converse, numerically.** The optimum over all rates of the complete template
+(`collapse.jmax_at_ratio`) equals the best series design to $10^{-8}$ at every
+point of the scan ($m=2,3,4$; $F=20,50$; $\delta=10^{-3}$ to $10^{-1}$; where it
+differs, by at most $10^{-4}$, it is below, i.e. the search fell short). At $m=2$
+the series design is the triangle of section 5 and reproduces its closed form.
+A proof that no other design on the complete graph does better is the one open
+step.
+
+### Stage shedding
+
+The series design stops being optimal at a sharp error ratio $R^*=\varepsilon
+F^m$. Above it the optimum leaves the chain and, at collapse, runs the shortcut
+of section 9. Located by continuation downward in $R$ from a shed solution
+(`checks/shedding_onset*.py`), since random starts miss the shed branch close to
+the onset:
+
+| $m$ | $F=20$ | $F=50$ | $F=200$ | $F=10^3,10^4$ |
+|---|---|---|---|---|
+| 3 | 7.1 | 7.9 | 8.35 | 8.47 |
+| 4 | 15.0 | 17.2 | | |
+
+Below $R^*$ the gap to the series design is below $10^{-12}$; above it, it grows
+continuously from zero (2% at $R=10$, $m=3$, $F=20$). At $m=3$ the onset tends
+to a constant near 8.5 as $F\to\infty$: the machine starts giving up a stage when
+its error is about eight times the Hopfield limit, whatever the discrimination.
+At $m=2$ there is no shedding; the series design is optimal up to $J_c$.
+
+### The mandatory chain
+
+If the shortcut is forbidden, the series design is the whole story and its
+collapse point is $\max_r A/L(r)$:
+
+| $m$ | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| $J_c$, $F=20$ | 0.1748 | 0.1402 | 0.1190 | 0.1041 | 0.0928 |
+| $J_c$, $F=50$ | 0.1818 | 0.1485 | 0.1271 | 0.1116 | 0.0996 |
+
+$J_c$ falls with $m$, and $A/J_c$ grows almost linearly. This is the statement
+criterion S5 had in mind, and it holds for a mandatory cycle. On the complete
+template it fails (section 9) precisely because of shedding: a longer mandatory
+cycle collapses earlier; an optimal machine never lets it.
 
 ### What it predicts
 
