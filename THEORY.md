@@ -401,9 +401,10 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | Epistasis identity and sign constraint | proven | 20 000 draws, none negative |
 | Shared clock is the replication window | hypothesis | single-cell evidence, not derived |
 | $m=3$ wall approaches $1/F^{3}$ | measured | 1.0038 at $J_0=10^{-6}$; the 1.075 plateau was the $\pm9$ box |
-| Exponent of the approach, $m=3$ | measured | ratio $-1\propto J_0^{0.50}$ over $10^{-6}$–$10^{-4}$ |
 | $J_c=A\max_x(\text{fwd}-\text{bwd})/\text{traffic}$ | derived | homogeneity; reproduces $A/L_{\min}$ at $m=2$ to $10^{-5}$ |
 | $J_c$ rises with $m$ (S5 fails) | measured | 0.1748, 0.3175, 0.3324 for $m=2,3,4$ at $F=20$ |
+| Approach law $\varepsilon F^m-1\simeq(m-1)(1-\tfrac1F)(4J_0/A)^{1/(m-1)}$ | exact $m=2$; measured $m=3,4$ | $J/J_{\rm law}=0.998$–$0.999$ at $\delta=10^{-3}$, $F=20,50$ |
+| Same law for general $m$, proof | **open** | heuristic: $m-1$ checkpoints in series, equal allocation |
 | $J_c=A/2(m+1)$, ratio $0.75$ | **retracted** | used $L(0)$, not $\min_r L(r)$ |
 
 ### The three open items, settled (December 2026)
@@ -472,3 +473,72 @@ model, not a repair of this one, and is left out.
 One convergence point is settled: at $J_0=2.083\times10^{-3}$ the $m=3$ wall is
 1.2089 with 48 starts and 1.2089 with 300, so that value is converged and the
 earlier figure of 4.8, obtained with three starts, was a search failure.
+
+---
+
+## 10. The approach law
+
+**Status: exact at $m=2$; measured at $m=3,4$ to $0.2\%$ with no fitted
+parameter; the general-$m$ derivation below is a heuristic, not yet a proof.**
+
+$$\boxed{\;\varepsilon_{\min}(J_0)=F^{-m}\Bigl[1+(m-1)\bigl(1-\tfrac1F\bigr)\Bigl(\frac{4J_0}{A}\Bigr)^{1/(m-1)}+\dots\Bigr]\;}$$
+
+equivalently, at error $\varepsilon=(1+\delta)F^{-m}$ the largest throughput the
+budget carries is
+
+$$J_{\max}(\delta)=\frac{A}{4}\left[\frac{\delta}{(m-1)(1-1/F)}\right]^{m-1}.$$
+
+Each extra stage makes the approach to the Hopfield limit slower: linear in $J_0$
+for $m=2$, square root for $m=3$, cube root for $m=4$. The last factor of $F$
+is the most expensive one in throughput.
+
+### Exact at $m=2$
+
+From section 5, $\varepsilon F^2=(1+1/r)/(1+1/(Fr))$, so
+$\delta=(1-1/F)/r+O(r^{-2})$, and $L(r)=4r+O(1)$: every rejected right
+substrate costs one binding and one discard in the right branch, and the wrong
+branch turns over the same amount. Hence $L\delta\to4(1-1/F)$, which the closed
+form reproduces (3.8000 at $F=20$, 3.9200 at $F=50$), and $J=A/L$ gives the law.
+
+### Heuristic for general $m$
+
+With $m-1$ discard checkpoints in series, checkpoint $k$ with rejection ratio
+$r_k$ leaks a relative excess $(1-1/F)/r_k$, so
+$\delta\simeq(1-1/F)\sum_k 1/r_k$. A right substrate must survive every
+checkpoint, so the attempts per product, and with them the traffic, scale as
+$L\simeq4\prod_k r_k$. Minimising $\prod r_k$ at fixed $\sum 1/r_k$ gives equal
+allocation, $r_k=(m-1)(1-1/F)/\delta$, and the boxed law. What is not shown is
+that the optimum over all rates of the complete template has this series
+structure, nor that the constant stays exactly 4; both are what the
+measurements below test.
+
+### Measurement
+
+The wall is read sideways: J and $\varepsilon$ are both scale-free, so
+$J_{\max}(\varepsilon)=\max_x J(x)$ subject to $\varepsilon(x)\le\varepsilon$ is a
+smooth problem in the log-rates (`collapse.jmax_at_ratio`, SLSQP with exact
+gradients). Every point it returns meets the constraint, so it is a certified
+lower bound on $J_{\max}$. It reproduces the $m=2$ closed form to $10^{-9}$ and
+the $m=3$ signomial values, and runs at $m=4$ (34 172 terms) in about a minute,
+where the signomial route does not. `checks/exponent_law.py`, data in
+`data/dec2026/exponent_law.json`:
+
+| $m$ | $F$ | $J/J_{\rm law}$ at $\delta=10^{-3}$ | $10^{-2}$ | $10^{-1}$ | local slope at small $\delta$ |
+|---|---|---|---|---|---|
+| 2 | 20, 50 | 0.999 | 0.987 | 0.887 | 1.00 |
+| 3 | 20, 50 | 0.998 | 0.984 | 0.855 | 2.00 |
+| 4 | 20, 50 | 0.998 | 0.979 | 0.818 | 3.00 |
+
+The ratio tends to 1 linearly in $\delta$, the next order. One $m=4$ point
+($F=20$, $\delta=10^{-3}$) needed 192 starts instead of 48; with 48 the search
+returned $6\times10^{-17}$, a search failure, not a feature.
+
+### What it predicts
+
+The exponent counts the stages: if the error of a proofreading enzyme is measured
+against its throughput under a fixed activity budget, $\varepsilon/\varepsilon_{\min}-1
+\propto J^{1/(m-1)}$ reads off the number of checkpoints in use. Together with
+section 9, where the optimal machine sheds stages near collapse, the picture is
+of stages that cost nothing in capacity ($J_c$ rises towards $A/3$) and
+everything in throughput when they are used to reach the limit.
+

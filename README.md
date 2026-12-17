@@ -178,7 +178,14 @@ The three items left open at $m=3$ are closed; details and tables in
   at collapse (at $m=3$ it runs $0\to2\to3$ with error $1/F$), so more stages
   are optional shortcuts, not a longer cycle.
 
+- **The approach law.** At error $\varepsilon=(1+\delta)F^{-m}$ the budget carries
+  at most $J_{\max}=\tfrac A4\,[\delta/((m-1)(1-1/F))]^{m-1}$: exact at $m=2$,
+  within 0.2% at $m=3,4$ for $\delta=10^{-3}$, no fitted parameter. Each stage
+  slows the approach to the Hopfield limit (THEORY.md, section 10).
+
 ```python
+from hopfield.collapse import jmax_at_ratio
+jmax_at_ratio(m=4, F=20.0, R=1.01)["J"]          # 1.06e-8; the law gives 1.08e-8
 from hopfield.collapse import jc_multistart
 jc_multistart(m=4, F=20.0, starts=24)["Jc"]     # 0.3324, about 10 s
 ```

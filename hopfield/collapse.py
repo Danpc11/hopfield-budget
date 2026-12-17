@@ -88,3 +88,64 @@ def jc_multistart(m: int, F: float, A: float = 1.0, starts: int = 64,
     return dict(m=m, F=F, A=A, Jc=float(np.exp(best)), x=best_x.tolist(),
                 starts=starts, values=vals.tolist(),
                 n_within_1e4=int(np.sum(vals >= np.exp(best) * (1 - 1e-4))))
+
+
+# ------------------------------------------------ the wall, inverted ---
+def log_eps(P, x):
+    """log of the error num/den and its gradient. Degree zero in the rates."""
+    ln, gn = _lse_grad(P["num"], x)
+    ld, gd = _lse_grad(P["den"], x)
+    return ln - ld, gn - gd
+
+
+def jmax_at_ratio(m: int, F: float, R: float, A: float = 1.0, starts: int = 32,
+                  seed: int = 0, box: float = 40.0, P=None, x0s=None):
+    """Largest throughput at error eps = R / F^m: the wall read sideways.
+
+    J(x) and eps(x) are both scale-free, so this is max log J(x) subject to
+    log eps(x) <= log(R / F^m), in the log-rates with one of them fixed to 0
+    (the scale). SLSQP with exact gradients, from random starts and from any
+    warm starts given. Every point returned satisfies the constraint, so the
+    value is a certified LOWER bound on J_max(eps), equivalently an upper bound
+    on the wall at that throughput."""
+    from scipy.optimize import minimize as _min
+    P = P or pieces(m, F)
+    n = P["Z"].nvar
+    target = np.log(R) - m * np.log(F)
+    rng = np.random.default_rng(seed)
+
+    def full(z):
+        return np.concatenate([[0.0], z])
+
+    def f(z):
+        v, g = log_J(P, full(z), A)
+        if not np.isfinite(v):
+            return 50.0, np.zeros(n - 1)
+        return -v, -g[1:]
+
+    def c(z):
+        return target - log_eps(P, full(z))[0]
+
+    def cj(z):
+        return -log_eps(P, full(z))[1][1:]
+
+    inits = [np.asarray(x, float)[1:] - np.asarray(x, float)[0] for x in (x0s or [])]
+    inits += [rng.uniform(-6.0, 6.0, n - 1) for _ in range(starts)]
+    best, best_x, vals = -np.inf, None, []
+    for z0 in inits:
+        try:
+            res = _min(lambda z: f(z)[0], z0, jac=lambda z: f(z)[1], method="SLSQP",
+                       constraints=[dict(type="ineq", fun=c, jac=cj)],
+                       bounds=[(-box, box)] * (n - 1),
+                       options=dict(maxiter=2000, ftol=1e-14))
+        except Exception:
+            continue
+        z = res.x
+        if c(z) < -1e-9:                      # constraint not met: not a certificate
+            continue
+        v = -f(z)[0]
+        vals.append(float(v))
+        if v > best:
+            best, best_x = v, full(z)
+    return dict(m=m, F=F, R=R, J=float(np.exp(best)) if np.isfinite(best) else None,
+                x=None if best_x is None else best_x.tolist(), n_valid=len(vals))

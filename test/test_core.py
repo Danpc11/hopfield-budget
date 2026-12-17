@@ -193,3 +193,18 @@ def test_collapse_m3_is_above_m2():
     from hopfield.collapse import jc_multistart
     r = jc_multistart(3, 20.0, starts=16)
     assert abs(r["Jc"] - 1 / (3 + 3 / 20)) < 1e-4
+
+
+def test_inverse_wall_matches_closed_form_m2():
+    from hopfield.collapse import jmax_at_ratio
+    for J0 in (1e-4, 1e-2):
+        R = float(np.atleast_1d(an.wall(J0, 20.0))[0]) * 400
+        assert abs(jmax_at_ratio(2, 20.0, R, starts=8)["J"] / J0 - 1) < 1e-6
+
+
+def test_approach_law_m3():
+    """J_max = (A/4) [delta / ((m-1)(1-1/F))]^(m-1), within 1% at delta = 1e-3."""
+    from hopfield.collapse import jmax_at_ratio
+    d, F = 1e-3, 20.0
+    J = jmax_at_ratio(3, F, 1 + d, starts=24)["J"]
+    assert abs(J / (0.25 * (d / (2 * (1 - 1 / F))) ** 2) - 1) < 0.01
