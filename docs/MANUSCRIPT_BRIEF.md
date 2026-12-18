@@ -146,7 +146,7 @@ data section with this: an existing measurement, across many codons, of the law.
 **Audits.** `checks/converse.py`, `checks/stalling.py`: adversarial searches
 (Nelder–Mead, many starts) find no counterexample; worst cases at rounding level
 ($3\times10^{-13}$; stalling equivalence $10^{-14}$; heterogeneous-$F$ bounds
-$\le +9\times10^{-16}$). 36 tests pass.
+$\le +9\times10^{-16}$). 38 tests pass.
 
 **Measured, not proven (Supplementary).** Stage shedding: above $R^*\approx7.1,
 7.9,8.4$ ($m=3$; $F=20,50,\ge200$) and $15.0,17.2$ ($m=4$) the optimum leaves the
@@ -271,7 +271,36 @@ discriminates differently inside the replicase. Not measured anywhere we found
   collapse onto one line. Numbers needed from Clayton 1979 and Muzyczka 1972
   (doi:10.1016/S0021-9258(19)44602-4) PDFs (open access at jbc.org).
 
-### 4.7 Predictions to state in the paper
+### 4.7 New results added 2026-12-18 (THEORY.md §13–14)
+- **Ribosome mutants** (Zaher & Green 2010 Table 1, with 95% intervals): wild type
+  gain 39 [32, 49], $F_{\rm eff}$ 1960; error-prone rpsD(ram) loses discrimination,
+  not loss: $F$ 94→9.3, $F_{\rm eff}$ 26× lower, gain 2.0; hyperaccurate rpsL(res)
+  raises $F_{\rm eff}$ 1.6× and loss 1.45× (gain 92 [80, 107], proofreading ≥129 vs
+  ≥18) and pays in time (cognate GTPase 25→14, peptide bond 8.5→4.8 s⁻¹). Ribosome
+  analogue of T4 mutators/antimutators, with full rates. Strong figure panel.
+- **Same $F_{\rm eff}$ two ways:** Zhang 2015 Table S2 already compares $d$ from
+  37 °C trade-off lines with $FS$ from 20 °C rates (11–420× apart). The law makes
+  them one quantity; it does not decide between them. Say so.
+- **Time price of a stall,** $\eta\tau_W/\tau_R$: ribosome initial selection
+  $\tau_W/\tau_R\approx0.3$–0.5 (wrong complexes leave faster; discard-dominated,
+  stall share 0.40) vs polymerases 27–137 (stall share 0.67–0.85), affordable
+  because misinsertions are rare.
+- **Optimal loss (model, closed form):** $\ell^*=\sqrt{\eta(G-1)/(G F_{\max}c)}$
+  ($\eta$ wrong arrivals per right, $c$ price of a discard in dwell times,
+  $F_{\max}$ energetic cap on discard). Checked numerically to 5%. Predicts large
+  loss where wrong substrate is common and discards cheap (ribosome initial
+  selection, in vivo loss >40%, implied $c\approx0.01$–0.07) and tiny loss where
+  errors are rare and discards destroy material (T7, Pol ε, implied $c\sim1$–200).
+  Falsifiable scaling: $\ell^*\propto\sqrt\eta$. Present as a model with assumed $\eta$.
+- **RNA polymerase III** (Alic et al. PNAS 2007, doi:10.1073/pnas.0704116104):
+  loss $1.1\times10^{-3}$, $F=8.3$, $S\approx10^5$, stall share 0.85, gain 880
+  (= authors' $k_5/k_3$), discard cap 1.01. Transcription follows the rule;
+  a fourth class of machine. E. coli RNAP (Esyunina et al. NAR 2016,
+  doi:10.1093/nar/gkv1521): rC·dT cleavage $F\approx1.2$ ⇒ its proofreading must be
+  stall (prediction). James et al. NAR 2016 (doi:10.1093/nar/gkw969): Gre/TFIIS
+  mainly clear stalled misincorporated complexes — the time price of the stall.
+
+### 4.8 Predictions to state in the paper
 1. SARS-CoV-2 RdRp mismatch extension ≤ $4\times10^{-3}$ s⁻¹ (above).
 2. T7 dNTP→dNMP turnover per incorporated nucleotide ~$10^{-4}$ (if ~5%, T7 would
    be discarding). Check Dangerfield & Johnson JBC 2023 (doi:10.1016/j.jbc.2022.102744):
@@ -424,5 +453,7 @@ SI: full proofs (THEORY.md §10–11), audits, stage shedding, $J_c$.
 - `checks/converse.py`, `checks/stalling.py` — adversarial audits of the theorems.
 - `checks/t7.py`, `checks/polymerases.py`, `checks/ribosome.py`,
   `checks/discard_machines.py` — data analyses; outputs `data/dec2026/*.json`.
+- `checks/efficiency_law.py`, `checks/ribosome_variants.py`, `checks/time_cost.py`,
+  `checks/optimal_loss.py`, `checks/rnap.py` — §12–14.
 - `checks/exponent_law.py` — law vs numerics (`data/dec2026/exponent_law.json`).
-- `test/test_core.py` — 36 tests (`source env.sh && python -m pytest -q test`).
+- `test/test_core.py` — 38 tests (`source env.sh && python -m pytest -q test`).

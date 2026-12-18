@@ -1,6 +1,6 @@
 # Bundle for Claude chat: hopfield-budget manuscript
 
-Generated 2026-12-18 from the repository. Part A is the brief, Part B the full proofs and data analyses (THEORY.md §10–12), Part C the state-of-the-art review.
+Generated 2026-12-18 from the repository. Part A is the brief, Part B the full proofs and data analyses (THEORY.md §10–14), Part C the state-of-the-art review.
 
 ---
 
@@ -154,7 +154,7 @@ data section with this: an existing measurement, across many codons, of the law.
 **Audits.** `checks/converse.py`, `checks/stalling.py`: adversarial searches
 (Nelder–Mead, many starts) find no counterexample; worst cases at rounding level
 ($3\times10^{-13}$; stalling equivalence $10^{-14}$; heterogeneous-$F$ bounds
-$\le +9\times10^{-16}$). 36 tests pass.
+$\le +9\times10^{-16}$). 38 tests pass.
 
 **Measured, not proven (Supplementary).** Stage shedding: above $R^*\approx7.1,
 7.9,8.4$ ($m=3$; $F=20,50,\ge200$) and $15.0,17.2$ ($m=4$) the optimum leaves the
@@ -279,7 +279,36 @@ discriminates differently inside the replicase. Not measured anywhere we found
   collapse onto one line. Numbers needed from Clayton 1979 and Muzyczka 1972
   (doi:10.1016/S0021-9258(19)44602-4) PDFs (open access at jbc.org).
 
-### 4.7 Predictions to state in the paper
+### 4.7 New results added 2026-12-18 (THEORY.md §13–14)
+- **Ribosome mutants** (Zaher & Green 2010 Table 1, with 95% intervals): wild type
+  gain 39 [32, 49], $F_{\rm eff}$ 1960; error-prone rpsD(ram) loses discrimination,
+  not loss: $F$ 94→9.3, $F_{\rm eff}$ 26× lower, gain 2.0; hyperaccurate rpsL(res)
+  raises $F_{\rm eff}$ 1.6× and loss 1.45× (gain 92 [80, 107], proofreading ≥129 vs
+  ≥18) and pays in time (cognate GTPase 25→14, peptide bond 8.5→4.8 s⁻¹). Ribosome
+  analogue of T4 mutators/antimutators, with full rates. Strong figure panel.
+- **Same $F_{\rm eff}$ two ways:** Zhang 2015 Table S2 already compares $d$ from
+  37 °C trade-off lines with $FS$ from 20 °C rates (11–420× apart). The law makes
+  them one quantity; it does not decide between them. Say so.
+- **Time price of a stall,** $\eta\tau_W/\tau_R$: ribosome initial selection
+  $\tau_W/\tau_R\approx0.3$–0.5 (wrong complexes leave faster; discard-dominated,
+  stall share 0.40) vs polymerases 27–137 (stall share 0.67–0.85), affordable
+  because misinsertions are rare.
+- **Optimal loss (model, closed form):** $\ell^*=\sqrt{\eta(G-1)/(G F_{\max}c)}$
+  ($\eta$ wrong arrivals per right, $c$ price of a discard in dwell times,
+  $F_{\max}$ energetic cap on discard). Checked numerically to 5%. Predicts large
+  loss where wrong substrate is common and discards cheap (ribosome initial
+  selection, in vivo loss >40%, implied $c\approx0.01$–0.07) and tiny loss where
+  errors are rare and discards destroy material (T7, Pol ε, implied $c\sim1$–200).
+  Falsifiable scaling: $\ell^*\propto\sqrt\eta$. Present as a model with assumed $\eta$.
+- **RNA polymerase III** (Alic et al. PNAS 2007, doi:10.1073/pnas.0704116104):
+  loss $1.1\times10^{-3}$, $F=8.3$, $S\approx10^5$, stall share 0.85, gain 880
+  (= authors' $k_5/k_3$), discard cap 1.01. Transcription follows the rule;
+  a fourth class of machine. E. coli RNAP (Esyunina et al. NAR 2016,
+  doi:10.1093/nar/gkv1521): rC·dT cleavage $F\approx1.2$ ⇒ its proofreading must be
+  stall (prediction). James et al. NAR 2016 (doi:10.1093/nar/gkw969): Gre/TFIIS
+  mainly clear stalled misincorporated complexes — the time price of the stall.
+
+### 4.8 Predictions to state in the paper
 1. SARS-CoV-2 RdRp mismatch extension ≤ $4\times10^{-3}$ s⁻¹ (above).
 2. T7 dNTP→dNMP turnover per incorporated nucleotide ~$10^{-4}$ (if ~5%, T7 would
    be discarding). Check Dangerfield & Johnson JBC 2023 (doi:10.1016/j.jbc.2022.102744):
@@ -432,12 +461,14 @@ SI: full proofs (THEORY.md §10–11), audits, stage shedding, $J_c$.
 - `checks/converse.py`, `checks/stalling.py` — adversarial audits of the theorems.
 - `checks/t7.py`, `checks/polymerases.py`, `checks/ribosome.py`,
   `checks/discard_machines.py` — data analyses; outputs `data/dec2026/*.json`.
+- `checks/efficiency_law.py`, `checks/ribosome_variants.py`, `checks/time_cost.py`,
+  `checks/optimal_loss.py`, `checks/rnap.py` — §12–14.
 - `checks/exponent_law.py` — law vs numerics (`data/dec2026/exponent_law.json`).
-- `test/test_core.py` — 36 tests (`source env.sh && python -m pytest -q test`).
+- `test/test_core.py` — 38 tests (`source env.sh && python -m pytest -q test`).
 
 ---
 
-# PART B — THEORY.md §10–12 (proofs, audits, data analyses)
+# PART B — THEORY.md §10–14 (proofs, audits, data analyses)
 
 ## 10. The approach law
 
@@ -1032,6 +1063,123 @@ their partition sit on one line of fixed $F_{\rm eff}$. The numbers behind
 Clayton's figure (and Muzyczka et al. 1972, doi:10.1016/S0021-9258(19)44602-4)
 are needed to test the collapse quantitatively; both papers are open access at
 jbc.org but could not be retrieved here.
+
+## 13. Mutant ribosomes, the time price of a stall, and the loss a proofreader should accept
+
+**Three ribosomes on one plane.** Zaher & Green, *Mol Cell* 2010
+(doi:10.1016/j.molcel.2010.06.009, Table 1) measured wild-type, error-prone
+rpsD(ram) and hyperaccurate rpsL(res) ribosomes side by side (polymix, 20 °C,
+UUC codon, cognate Phe-tRNA vs near-cognate Leu-tRNA2). Initial selection, with
+95% intervals from the printed errors (`checks/ribosome_variants.py`):
+
+| ribosome | loss $\ell$ | gain | $F$ | $S$ | $F_{\rm eff}$ | stall share | proofreading gain | cognate $k_{pep}$ |
+|---|---|---|---|---|---|---|---|---|
+| wild type | 0.020 | 39 [32, 49] | 94 | 21 | 1960 | 0.40 | ≥18 | 8.5 s⁻¹ |
+| rpsD(ram), error-prone | 0.014 | 2.0 [1.9, 2.2] | 9.3 | 7.9 | 74 | 0.48 | ≥18 | 7.7 s⁻¹ |
+| rpsL(res), hyperaccurate | 0.029 | 92 [80, 107] | 112 | 29 | 3210 | 0.42 | ≥129 | 4.8 s⁻¹ |
+
+Read with the law: the error-prone ribosome does not lose accuracy by
+discarding less of the right tRNA; it loses discrimination, $F$ falling 10-fold
+(near-cognate $k_{-2}$ 47 → 4 s⁻¹), and $F_{\rm eff}$ 26-fold. The hyperaccurate
+ribosome raises $F_{\rm eff}$ 1.6-fold and its loss 1.45-fold, gaining 2.3× at
+initial selection and ≥7× at proofreading; per binding its right throughput
+barely moves (0.980 → 0.972), but it is slower (cognate GTPase 25 → 14 s⁻¹,
+peptide bond 8.5 → 4.8 s⁻¹). Accuracy bought this way is paid in time, as
+Theorem 6 says a stall is — consistent with the slow growth of
+streptomycin-resistant hyperaccurate rpsL strains (literature to cite: to be
+checked).
+
+**The same $F_{\rm eff}$ measured two ways.** Zhang et al. *PNAS* 2015
+(doi:10.1073/pnas.1506823112, main text and Table S2) compare, for Phe-tRNA
+reading five near-cognate codons, $d$ from their 37 °C Mg²⁺ trade-off lines with
+$d=F\,S$ computed from the Rodnina group's 20 °C rate constants: CUC 1760 vs
+160 000 (HiFi); GUC 5020 vs 900 000; UCC 5900 vs 2.5×10⁶; UUA 1200 vs 340 000;
+UUG 8200 vs 87 000 — 11- to 420-fold apart, which they attribute to temperature
+and parameter uncertainty. The Zaher & Green wild type at 20 °C, a different
+mismatch (U·G at the first position), gives 1960. The law makes both numbers
+the same quantity; it does not settle which is right.
+
+**The time price of a stall** (`checks/time_cost.py`). A checkpoint holds a
+right substrate $\tau_R=1/(k_d^R+k_f^R)$ and a wrong one
+$\tau_W=1/(k_d^W+k_f^W)$; with $\eta$ wrong arrivals per right one, stalling adds
+occupancy $\eta\,\tau_W/\tau_R$. Measured (median, Monte Carlo over printed
+errors, 20% where none):
+
+| checkpoint | stall share | $\tau_W/\tau_R$ | $\eta$ giving 10% overhead |
+|---|---|---|---|
+| ribosome initial selection, WT | 0.40 | 0.53 | 0.19 |
+| ribosome initial selection, res | 0.42 | 0.31 | 0.32 |
+| T7 exo n-0 / n-1 / n-3 | 0.67 / 0.67 / 0.43 | 137 / 27 / 33 | 7×10⁻⁴ / 4×10⁻³ / 3×10⁻³ |
+| Pol ε C:A | 0.80 | 91 | 1.1×10⁻³ |
+| Pol γ T:T | 0.74 | 74 | 1.4×10⁻³ |
+
+At the A site a near-cognate complex leaves *faster* than a cognate one
+($\tau_W/\tau_R\approx0.5$): initial selection is discard-dominated and cheap in
+time even when wrong complexes are as common as right ones. Polymerases hold a
+mismatch 27–137 times longer than a match, affordable only because
+misinsertions are rare (~$10^{-5}$–$10^{-4}$ before proofreading).
+
+**The loss a proofreader should accept** (`checks/optimal_loss.py`). Suppose
+discard discrimination is capped at $F_{\max}$ by binding energetics, stalling
+is free in activity (Theorem 6) but costs occupancy, and each discard destroys
+material worth $c$ right dwell times. At a target gain $G$ the law fixes
+$FS=1+(G-1)/\ell$; discard is never slower than stall at fixed $FS$, so
+$F=F_{\max}$ and the rest is stall. Minimising material plus time per right
+product gives, for small loss,
+
+$$\ell^*=\sqrt{\frac{\eta\,(G-1)}{G\,F_{\max}\,c}},\qquad S^*=\frac{1+(G-1)/\ell^*}{F_{\max}},$$
+
+within 5% of direct numerical minimisation over 400 random cases. A machine
+should discard much (large $\ell$, little stall) where wrong substrate is common
+and discards are cheap, and discard almost nothing, buying its fidelity by
+stalling, where wrong substrate is rare and discards destroy material. Inverting
+for $c$ at assumed $\eta$: in vivo ribosome initial selection ($\ell>0.4$,
+releasing an intact ternary complex) implies $c\approx0.007$–$0.07$ for
+$\eta=0.1$–1; T7 implies $c\approx2$–240 and Pol ε $0.1$–11 for
+$\eta=10^{-6}$–$10^{-4}$. The ordering matches what each discard destroys
+(nothing vs a dNTP). This is a model with assumed $\eta$, offered as a
+falsifiable scaling, $\ell^*\propto\sqrt{\eta/(F_{\max}c)}$: raising the wrong
+substrate's abundance (nucleotide-pool imbalance, near-cognate tRNA excess)
+should raise the optimal loss as its square root.
+
+## 14. RNA polymerase: transcription follows the same rule
+
+**Yeast RNA polymerase III** (Alic et al., *PNAS* 2007, doi:10.1073/pnas.0704116104,
+Table 1, 25 °C; read through an extract of the full text). A mismatched 3′ end
+is extended at $9.4\times10^{-4}$ s⁻¹ (600 µM GTP), about $10^5$ times slower
+than a matched one; intrinsic cleavage removes a matched end at 0.10 s⁻¹ and a
+mismatched end at 0.83 s⁻¹ (estimated for 25 °C). Taking matched extension as
+$10^5\times$ the mismatched rate (`checks/rnap.py`):
+
+| | loss | $F$ | $S$ | stall share | gain | discard cap | $\tau_W/\tau_R$ |
+|---|---|---|---|---|---|---|---|
+| Pol III | $1.1\times10^{-3}$ | 8.3 | $10^5$ | 0.85 | 880 | 1.01 | 113 |
+
+The gain reproduces the authors' $k_5/k_3\approx0.9\times10^3$. Discard alone
+could improve fidelity by at most 1%; transcriptional proofreading, like DNA
+proofreading, is bought by stalling (stall share 0.85, the highest of the
+polymerases).
+
+**E. coli RNA polymerase** (Esyunina et al., *NAR* 2016, doi:10.1093/nar/gkv1521,
+Table 1, 37 °C, no NTP). Intrinsic cleavage of a matched rA·dT end 0.012 min⁻¹,
+of a mismatched rA·dG end 0.39 min⁻¹ ($F=33$), but of rC·dT only 0.014 min⁻¹
+($F\approx1.2$). For that mismatch discard cannot discriminate at all — the
+situation of SARS-CoV-2 ExoN (§11) — so any proofreading of rC·dT must come from
+stalling; the prediction is a mismatch-extension rate for rC·dT at least as slow,
+relative to matched extension, as the fidelity it gains. GreA raises rA·dG
+cleavage 2300-fold (to 890 min⁻¹), which raises $F$ but also $k_d^W$ against the
+stall. NET-seq data (James et al., *NAR* 2016, doi:10.1093/nar/gkw969) find 3% of
+E. coli and 1% of yeast elongation complexes stalled after a misincorporation,
+rising to 5% without GreA/B and 7% without TFIIS, and argue that the factors'
+main job is to clear stalled complexes rather than to edit: in our terms, they
+pay the time price of the stall (§13). Ehrenberg's two-step RNAP model (Mellenius
+& Ehrenberg, *NAR* 2017, doi:10.1093/nar/gkx849) gives 43- and 2.9-fold for its
+two proofreading steps at a time cost of 0.008 s in 61.5 s; no linear trade-off
+for RNAP has been measured — a test the law proposes.
+
+Missing: matched extension at the same NTP concentration for Pol III; Pol II
+mismatch-extension and TFIIS-cleavage rates (Thomas et al. 1998, Sydow et al. 2009,
+paywalled); E. coli mismatch-extension rates.
 
 ---
 

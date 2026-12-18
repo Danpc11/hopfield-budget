@@ -422,6 +422,8 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | Ribosome mutants: ram loses $F$ (26× lower $F_{\rm eff}$); res raises $F_{\rm eff}$ and loss, pays in time | measured (Zaher & Green 2010), §13 | `checks/ribosome_variants.py` |
 | Time price of a stall $\eta\tau_W/\tau_R$: ribosome 0.3–0.5, polymerases 27–137 | measured, §13 | `checks/time_cost.py` |
 | Optimal loss $\ell^*=\sqrt{\eta(G-1)/(G F_{\max} c)}$ | model (closed form checked numerically to 5%) | `checks/optimal_loss.py` |
+| RNA Pol III: stall share 0.85, discard cap 1.01, gain 880 (= authors' 0.9e3) | measured (Alic 2007), §14 | `checks/rnap.py` |
+| E. coli RNAP rC·dT: cleavage $F\approx1$ ⇒ proofreading must be stall | prediction, §14 | Esyunina 2016 |
 | Stage shedding above $R^*=\varepsilon F^m$ | measured | $R^*\approx7.1,7.9,8.4$ ($m=3$; $F=20,50,\ge200$); $15.0,17.2$ ($m=4$) |
 | Mandatory chain: $J_c$ falls with $m$ | derived + measured | 0.1748, 0.1402, 0.1190, 0.1041, 0.0928 ($m=2..6$, $F=20$) |
 | Sweep verdict (coarse 9,792 + refine 6,384 points) | measured | A1, A2, S2, S3 pass; S0, S1, S4, S5 fail; `data/dec2026/verdict_sweep.txt` |
@@ -1198,3 +1200,42 @@ $\eta=10^{-6}$–$10^{-4}$. The ordering matches what each discard destroys
 falsifiable scaling, $\ell^*\propto\sqrt{\eta/(F_{\max}c)}$: raising the wrong
 substrate's abundance (nucleotide-pool imbalance, near-cognate tRNA excess)
 should raise the optimal loss as its square root.
+
+## 14. RNA polymerase: transcription follows the same rule
+
+**Yeast RNA polymerase III** (Alic et al., *PNAS* 2007, doi:10.1073/pnas.0704116104,
+Table 1, 25 °C; read through an extract of the full text). A mismatched 3′ end
+is extended at $9.4\times10^{-4}$ s⁻¹ (600 µM GTP), about $10^5$ times slower
+than a matched one; intrinsic cleavage removes a matched end at 0.10 s⁻¹ and a
+mismatched end at 0.83 s⁻¹ (estimated for 25 °C). Taking matched extension as
+$10^5\times$ the mismatched rate (`checks/rnap.py`):
+
+| | loss | $F$ | $S$ | stall share | gain | discard cap | $\tau_W/\tau_R$ |
+|---|---|---|---|---|---|---|---|
+| Pol III | $1.1\times10^{-3}$ | 8.3 | $10^5$ | 0.85 | 880 | 1.01 | 113 |
+
+The gain reproduces the authors' $k_5/k_3\approx0.9\times10^3$. Discard alone
+could improve fidelity by at most 1%; transcriptional proofreading, like DNA
+proofreading, is bought by stalling (stall share 0.85, the highest of the
+polymerases).
+
+**E. coli RNA polymerase** (Esyunina et al., *NAR* 2016, doi:10.1093/nar/gkv1521,
+Table 1, 37 °C, no NTP). Intrinsic cleavage of a matched rA·dT end 0.012 min⁻¹,
+of a mismatched rA·dG end 0.39 min⁻¹ ($F=33$), but of rC·dT only 0.014 min⁻¹
+($F\approx1.2$). For that mismatch discard cannot discriminate at all — the
+situation of SARS-CoV-2 ExoN (§11) — so any proofreading of rC·dT must come from
+stalling; the prediction is a mismatch-extension rate for rC·dT at least as slow,
+relative to matched extension, as the fidelity it gains. GreA raises rA·dG
+cleavage 2300-fold (to 890 min⁻¹), which raises $F$ but also $k_d^W$ against the
+stall. NET-seq data (James et al., *NAR* 2016, doi:10.1093/nar/gkw969) find 3% of
+E. coli and 1% of yeast elongation complexes stalled after a misincorporation,
+rising to 5% without GreA/B and 7% without TFIIS, and argue that the factors'
+main job is to clear stalled complexes rather than to edit: in our terms, they
+pay the time price of the stall (§13). Ehrenberg's two-step RNAP model (Mellenius
+& Ehrenberg, *NAR* 2017, doi:10.1093/nar/gkx849) gives 43- and 2.9-fold for its
+two proofreading steps at a time cost of 0.008 s in 61.5 s; no linear trade-off
+for RNAP has been measured — a test the law proposes.
+
+Missing: matched extension at the same NTP concentration for Pol III; Pol II
+mismatch-extension and TFIIS-cleavage rates (Thomas et al. 1998, Sydow et al. 2009,
+paywalled); E. coli mismatch-extension rates.

@@ -362,3 +362,12 @@ def test_optimal_loss_closed_form_and_ribosome_variants():
     assert abs(G - 2.0) < 0.05 and abs(F - 9.3) < 0.05
     l, G, F, S = rv.plane(0.41, 46, 14, 0.49)              # rpsL(res)
     assert abs(G - 92.2) < 0.2
+
+
+def test_rnap_pol3_gain_matches_authors():
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location(
+        "rnap", os.path.join(os.path.dirname(__file__), "..", "checks", "rnap.py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    r = m.metrics(0.10, 0.83, 1e5 * 9.4e-4, 9.4e-4)
+    assert 800 < r["gain"] < 950 and r["cap"] < 1.01 and r["stall_share"] > 0.8
