@@ -343,3 +343,22 @@ def test_efficiency_plane_law():
         assert abs(G / ((1 + d * a) / (1 + a)) - 1) < 1e-9
     loss, G, F, S = eff.checkpoint(0.50, 47.0, 25.0, 1.2)      # Zaher & Green 2010
     assert abs(G - 39.38) < 0.01
+
+
+def test_optimal_loss_closed_form_and_ribosome_variants():
+    """THEORY.md section 13: closed-form optimal loss, and Zaher & Green variants."""
+    import importlib.util, os
+    def load(name):
+        spec = importlib.util.spec_from_file_location(
+            name, os.path.join(os.path.dirname(__file__), "..", "checks", name + ".py"))
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); return mod
+    from scipy.optimize import minimize_scalar
+    ol = load("optimal_loss")
+    for eta, G, Fm, c in [(1e-5, 100, 100, 20), (1e-3, 30, 50, 5), (1e-4, 500, 20, 100)]:
+        r = minimize_scalar(lambda x: ol.cost(10 ** x, eta, G, Fm, c), bounds=(-12, -0.3), method="bounded")
+        assert abs(np.log(10 ** r.x / ol.closed(eta, G, Fm, c))) < 0.1
+    rv = load("ribosome_variants")
+    l, G, F, S = rv.plane(0.43, 4.0, 31, 3.9)              # rpsD(ram)
+    assert abs(G - 2.0) < 0.05 and abs(F - 9.3) < 0.05
+    l, G, F, S = rv.plane(0.41, 46, 14, 0.49)              # rpsL(res)
+    assert abs(G - 92.2) < 0.2

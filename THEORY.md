@@ -419,6 +419,9 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | SARS-CoV-2: mismatch extension ≤ $4\times10^{-3}$ s⁻¹ | prediction | ExoN alone has $F=1/43$ |
 | Efficiency-plane law $G=1+(F_{\rm eff}-1)\ell$, $J=k_b(F_{\rm eff}-G)/(F_{\rm eff}-1)$ | proven (exact per checkpoint; bound for any network) | = Ehrenberg's measured linear trade-off, with $d=F\,S$; `checks/efficiency_law.py` |
 | T4 antimutators move up one line of fixed $F_{\rm eff}$ | consistent (qualitative) | Gillin & Nossal 1976; Clayton 1979 numbers needed |
+| Ribosome mutants: ram loses $F$ (26× lower $F_{\rm eff}$); res raises $F_{\rm eff}$ and loss, pays in time | measured (Zaher & Green 2010), §13 | `checks/ribosome_variants.py` |
+| Time price of a stall $\eta\tau_W/\tau_R$: ribosome 0.3–0.5, polymerases 27–137 | measured, §13 | `checks/time_cost.py` |
+| Optimal loss $\ell^*=\sqrt{\eta(G-1)/(G F_{\max} c)}$ | model (closed form checked numerically to 5%) | `checks/optimal_loss.py` |
 | Stage shedding above $R^*=\varepsilon F^m$ | measured | $R^*\approx7.1,7.9,8.4$ ($m=3$; $F=20,50,\ge200$); $15.0,17.2$ ($m=4$) |
 | Mandatory chain: $J_c$ falls with $m$ | derived + measured | 0.1748, 0.1402, 0.1190, 0.1041, 0.0928 ($m=2..6$, $F=20$) |
 | Sweep verdict (coarse 9,792 + refine 6,384 points) | measured | A1, A2, S2, S3 pass; S0, S1, S4, S5 fail; `data/dec2026/verdict_sweep.txt` |
@@ -1117,3 +1120,81 @@ their partition sit on one line of fixed $F_{\rm eff}$. The numbers behind
 Clayton's figure (and Muzyczka et al. 1972, doi:10.1016/S0021-9258(19)44602-4)
 are needed to test the collapse quantitatively; both papers are open access at
 jbc.org but could not be retrieved here.
+
+## 13. Mutant ribosomes, the time price of a stall, and the loss a proofreader should accept
+
+**Three ribosomes on one plane.** Zaher & Green, *Mol Cell* 2010
+(doi:10.1016/j.molcel.2010.06.009, Table 1) measured wild-type, error-prone
+rpsD(ram) and hyperaccurate rpsL(res) ribosomes side by side (polymix, 20 °C,
+UUC codon, cognate Phe-tRNA vs near-cognate Leu-tRNA2). Initial selection, with
+95% intervals from the printed errors (`checks/ribosome_variants.py`):
+
+| ribosome | loss $\ell$ | gain | $F$ | $S$ | $F_{\rm eff}$ | stall share | proofreading gain | cognate $k_{pep}$ |
+|---|---|---|---|---|---|---|---|---|
+| wild type | 0.020 | 39 [32, 49] | 94 | 21 | 1960 | 0.40 | ≥18 | 8.5 s⁻¹ |
+| rpsD(ram), error-prone | 0.014 | 2.0 [1.9, 2.2] | 9.3 | 7.9 | 74 | 0.48 | ≥18 | 7.7 s⁻¹ |
+| rpsL(res), hyperaccurate | 0.029 | 92 [80, 107] | 112 | 29 | 3210 | 0.42 | ≥129 | 4.8 s⁻¹ |
+
+Read with the law: the error-prone ribosome does not lose accuracy by
+discarding less of the right tRNA; it loses discrimination, $F$ falling 10-fold
+(near-cognate $k_{-2}$ 47 → 4 s⁻¹), and $F_{\rm eff}$ 26-fold. The hyperaccurate
+ribosome raises $F_{\rm eff}$ 1.6-fold and its loss 1.45-fold, gaining 2.3× at
+initial selection and ≥7× at proofreading; per binding its right throughput
+barely moves (0.980 → 0.972), but it is slower (cognate GTPase 25 → 14 s⁻¹,
+peptide bond 8.5 → 4.8 s⁻¹). Accuracy bought this way is paid in time, as
+Theorem 6 says a stall is — consistent with the slow growth of
+streptomycin-resistant hyperaccurate rpsL strains (literature to cite: to be
+checked).
+
+**The same $F_{\rm eff}$ measured two ways.** Zhang et al. *PNAS* 2015
+(doi:10.1073/pnas.1506823112, main text and Table S2) compare, for Phe-tRNA
+reading five near-cognate codons, $d$ from their 37 °C Mg²⁺ trade-off lines with
+$d=F\,S$ computed from the Rodnina group's 20 °C rate constants: CUC 1760 vs
+160 000 (HiFi); GUC 5020 vs 900 000; UCC 5900 vs 2.5×10⁶; UUA 1200 vs 340 000;
+UUG 8200 vs 87 000 — 11- to 420-fold apart, which they attribute to temperature
+and parameter uncertainty. The Zaher & Green wild type at 20 °C, a different
+mismatch (U·G at the first position), gives 1960. The law makes both numbers
+the same quantity; it does not settle which is right.
+
+**The time price of a stall** (`checks/time_cost.py`). A checkpoint holds a
+right substrate $\tau_R=1/(k_d^R+k_f^R)$ and a wrong one
+$\tau_W=1/(k_d^W+k_f^W)$; with $\eta$ wrong arrivals per right one, stalling adds
+occupancy $\eta\,\tau_W/\tau_R$. Measured (median, Monte Carlo over printed
+errors, 20% where none):
+
+| checkpoint | stall share | $\tau_W/\tau_R$ | $\eta$ giving 10% overhead |
+|---|---|---|---|
+| ribosome initial selection, WT | 0.40 | 0.53 | 0.19 |
+| ribosome initial selection, res | 0.42 | 0.31 | 0.32 |
+| T7 exo n-0 / n-1 / n-3 | 0.67 / 0.67 / 0.43 | 137 / 27 / 33 | 7×10⁻⁴ / 4×10⁻³ / 3×10⁻³ |
+| Pol ε C:A | 0.80 | 91 | 1.1×10⁻³ |
+| Pol γ T:T | 0.74 | 74 | 1.4×10⁻³ |
+
+At the A site a near-cognate complex leaves *faster* than a cognate one
+($\tau_W/\tau_R\approx0.5$): initial selection is discard-dominated and cheap in
+time even when wrong complexes are as common as right ones. Polymerases hold a
+mismatch 27–137 times longer than a match, affordable only because
+misinsertions are rare (~$10^{-5}$–$10^{-4}$ before proofreading).
+
+**The loss a proofreader should accept** (`checks/optimal_loss.py`). Suppose
+discard discrimination is capped at $F_{\max}$ by binding energetics, stalling
+is free in activity (Theorem 6) but costs occupancy, and each discard destroys
+material worth $c$ right dwell times. At a target gain $G$ the law fixes
+$FS=1+(G-1)/\ell$; discard is never slower than stall at fixed $FS$, so
+$F=F_{\max}$ and the rest is stall. Minimising material plus time per right
+product gives, for small loss,
+
+$$\ell^*=\sqrt{\frac{\eta\,(G-1)}{G\,F_{\max}\,c}},\qquad S^*=\frac{1+(G-1)/\ell^*}{F_{\max}},$$
+
+within 5% of direct numerical minimisation over 400 random cases. A machine
+should discard much (large $\ell$, little stall) where wrong substrate is common
+and discards are cheap, and discard almost nothing, buying its fidelity by
+stalling, where wrong substrate is rare and discards destroy material. Inverting
+for $c$ at assumed $\eta$: in vivo ribosome initial selection ($\ell>0.4$,
+releasing an intact ternary complex) implies $c\approx0.007$–$0.07$ for
+$\eta=0.1$–1; T7 implies $c\approx2$–240 and Pol ε $0.1$–11 for
+$\eta=10^{-6}$–$10^{-4}$. The ordering matches what each discard destroys
+(nothing vs a dNTP). This is a model with assumed $\eta$, offered as a
+falsifiable scaling, $\ell^*\propto\sqrt{\eta/(F_{\max}c)}$: raising the wrong
+substrate's abundance (nucleotide-pool imbalance, near-cognate tRNA excess)
+should raise the optimal loss as its square root.
