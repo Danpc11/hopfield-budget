@@ -414,6 +414,7 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | Stalling enters as $F\to F\max_iS_i$ (Theorem 6) | proven | exact for uniform $S$; `checks/stalling.py` |
 | T7 exonuclease: discard alone caps the gain at 1.25 | derived from data | observed ~$10^4$ needs stalling; `checks/t7.py` |
 | Ribosome: discard alone caps each step at 1.04–2.9 | derived from data | observed 18–39; `checks/ribosome.py` |
+| Polymerases: T7 > Pol ε > Pol γ in fidelity per correct nucleotide lost | derived from data | all 67–83% stalling; `checks/polymerases.py` |
 | Stage shedding above $R^*=\varepsilon F^m$ | measured | $R^*\approx7.1,7.9,8.4$ ($m=3$; $F=20,50,\ge200$); $15.0,17.2$ ($m=4$) |
 | Mandatory chain: $J_c$ falls with $m$ | derived + measured | 0.1748, 0.1402, 0.1190, 0.1041, 0.0928 ($m=2..6$, $F=20$) |
 | Sweep verdict (coarse 9,792 + refine 6,384 points) | measured | A1, A2, S2, S3 pass; S0, S1, S4, S5 fail; `data/dec2026/verdict_sweep.txt` |
@@ -953,3 +954,44 @@ fidelity that discard could buy at the measured loss of correct substrate is
 choice: under a budget of transitions, discarding costs correct product at the
 rate Theorem 3 fixes, while stalling costs only waiting time, and waiting is
 spent almost entirely on the rare wrong substrate.
+
+### Which polymerase proofreads most efficiently
+
+With all four rates at the terminal checkpoint (exonuclease on matched and
+mismatched ends, extension of matched and mismatched primers), every
+single-checkpoint proofreader sits on the Theorem 3 frontier for its own
+$F_{\rm eff}=FS$. They differ in how large an $F_{\rm eff}$ they build and how
+much correct product they discard. The figure of merit is the fidelity bought per
+correct nucleotide lost, $\log_{10}(\text{gain})/r$ (`checks/polymerases.py`):
+
+| enzyme | extension (s⁻¹) | correct lost $r$ | $F$ | $S$ | stall share | gain | discard cap | orders per loss |
+|---|---|---|---|---|---|---|---|---|
+| T7, 20 °C | 400 | $5.8\times10^{-5}$ | 126 | $1.6\times10^4$ | 0.67 | 117 | 1.007 | $3.6\times10^4$ |
+| Pol ε holoenzyme, C:A, 20 °C$^*$ | 201 | $9.0\times10^{-5}$ | 11 | $3.2\times10^4$ | 0.81 | 31 | 1.001 | $1.7\times10^4$ |
+| Pol ε p261N, C:C / C:T / C:A, 20 °C | 201 | $8.5\times10^{-4}$ | 13–18 | $3\times10^4$–$8\times10^5$ | 0.80–0.83 | 350–11 500 | 1.01 | $3$–$5\times10^3$ |
+| Pol γ, T:T, 37 °C | 37 | $1.4\times10^{-3}$ | 8 | 370 | 0.74 | 5 | 1.011 | $5\times10^2$ |
+| Pol γ with nucleotides, 37 °C | | $1.4\times10^{-3}$ | | | | ~200 | | $1.7\times10^3$ |
+
+Sources: Dangerfield et al., *JBC* 2022 (doi:10.1016/j.jbc.2022.101627);
+Zahurancik, Klein & Suo, *NAR* 2014 (doi:10.1093/nar/gku1184), 100 µM dNTP;
+Zahurancik & Suo, *DNA Repair* 2015 (doi:10.1016/j.dnarep.2015.01.008);
+Johnson & Johnson, *JBC* 2001 (doi:10.1074/jbc.M106046200, abstract only) and
+the Pol γ row of Zahurancik et al. 2014, Table 4. $^*$Holoenzyme exonuclease
+rates with p261N extension rates, an assumption.
+
+Every enzyme gets 67–83% of its selectivity (log scale) from stalling, and in
+every one discard alone could buy at most 1.1%. T7 is the most efficient: it
+discards the fewest correct nucleotides (one in 17 000) and still has the
+largest discard discrimination, $F=126$. Pol ε reaches the largest single gain
+(up to $10^4$ for C:C) mostly by stalling, at a tenfold higher loss in the
+catalytic fragment; its holoenzyme discards fourfold to tenfold less (0.018 against
+0.041–0.17 s⁻¹ for matched ends, preparation dependent), which moves it close to T7.
+Pol γ is the least efficient: slow, discarding the most, with the weakest
+stall. That matches the high mutation rate of mitochondrial DNA, though
+replication fidelity is only one of its causes.
+
+Missing rates: T4 (pol→exo 11 s⁻¹ and excision 145 s⁻¹ for a mismatch, Fidalgo
+da Silva & Reha-Krantz, *NAR* 2007, doi:10.1093/nar/gkm591, but no matched-end
+rate), phi29 (matched-end exo entry 11.5 s⁻¹ in binary complexes without dNTP,
+Dahl et al., *Biochemistry* 2014, doi:10.1021/bi501216a), Pol III and Klenow
+(fold effects only in open sources), Pol δ (no exonuclease rate).

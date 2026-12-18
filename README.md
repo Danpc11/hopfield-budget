@@ -207,6 +207,10 @@ The three items left open at $m=3$ are closed; details and tables in
   selection at the measured loss of cognate tRNA; the measured gains are 18–39
   (Zaher & Green 2010; Wohlgemuth et al. 2010). Both copying machines buy
   fidelity with slower forward steps for the wrong substrate (`checks/ribosome.py`).
+- **Which polymerase is most efficient.** Ranked by fidelity bought per correct
+  nucleotide discarded: T7 ($3.6\times10^4$ orders per unit loss) > Pol ε
+  ($3$–$17\times10^3$) > Pol γ ($0.5$–$1.7\times10^3$). All get 67–83% of their
+  proofreading selectivity from stalling (`checks/polymerases.py`).
 - **Stage shedding.** Above an error ratio $R^*\approx8.5$ ($m=3$, large $F$)
   the optimum leaves the chain. With the chain imposed, $J_c$ falls with $m$
   (0.175, 0.140, 0.119, 0.104 at $F=20$), as S5 expected; free, it rises.
