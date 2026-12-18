@@ -309,3 +309,19 @@ def test_converse_near_the_limit():
                 assert o["th_last"] / o["s_last"] <= F * (R - 1) / (F - R) * (1 + 1e-9)
                 assert o["J"] / o["traffic"] <= cv.G(R, m, F) / 4 * corr * (1 + 1e-9)
         assert hits >= need
+
+
+def test_stalling_equals_discard_with_F_times_S():
+    """Theorem 6: stalling == discard-only with F_i = F S_i; monotone in F_i;
+    T7: discard alone caps the gain far below the observed 1e4."""
+    import importlib.util, os
+    here = os.path.join(os.path.dirname(__file__), "..", "checks")
+    spec = importlib.util.spec_from_file_location("stalling", os.path.join(here, "stalling.py"))
+    st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
+    eq, eqh, mon = st.equivalence(300, 5)
+    assert eq < 1e-10 and eqh < 1e-10 and mon <= 1e-12
+    spec = importlib.util.spec_from_file_location("t7", os.path.join(here, "t7.py"))
+    t7 = importlib.util.module_from_spec(spec); spec.loader.exec_module(t7)
+    loss = 1 - (1 / (1 + 0.023 / 400)) ** 3
+    assert t7.max_gain(1348, loss, 3) < 1.3
+    assert t7.max_gain(126 * 1.6e4, loss, 3) > 1e4

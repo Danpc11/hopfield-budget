@@ -1,0 +1,19 @@
+{
+ "ZG_initial": {
+  "observed": 39.37908496732027,
+  "discard_cap": 2.88,
+  "F_discard": 94.0,
+  "S_forward": 20.833333333333336
+ },
+ "ZG_proofreading": {
+  "observed_min": 18.0,
+  "discard_cap": 2.5870588235294116,
+  "k7_nc": 13.489999999999998,
+  "S_forward": 11.971830985915494
+ },
+ "W_proofreading": {
+  "observed": 18.181818181818183,
+  "discard_cap": 1.041764705882353,
+  "S_forward": 653.8461538461538
+ }
+}

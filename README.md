@@ -194,6 +194,19 @@ The three items left open at $m=3$ are closed; details and tables in
   $1+O(\delta^2)$, because near the limit the last checkpoint discards about
   $c/\delta$ times per crossing. Proven for every $m$ (THEORY.md, "The converse, proven";
   audit in `checks/converse.py`).
+- **Stalling is free in activity.** A machine that also slows the forward moves
+  of wrong intermediates by $S_i$ obeys every bound with $F\to F\max_iS_i$
+  (exactly $FS$ for uniform $S$): stalling costs time, not transitions
+  (THEORY.md, section 11; `checks/stalling.py`).
+- **T7 DNA polymerase proofreads by stalling.** With the rates of Dangerfield
+  et al. (JBC 2022), discard alone could improve fidelity at most 1.25-fold at
+  T7's loss of correct product ($1.7\times10^{-4}$); the exonuclease gives
+  about $10^4$. Stalling supplies two thirds of the selectivity on a log scale
+  (`checks/t7.py`).
+- **The ribosome too.** Discard alone could give 1.04–2.9 per step of tRNA
+  selection at the measured loss of cognate tRNA; the measured gains are 18–39
+  (Zaher & Green 2010; Wohlgemuth et al. 2010). Both copying machines buy
+  fidelity with slower forward steps for the wrong substrate (`checks/ribosome.py`).
 - **Stage shedding.** Above an error ratio $R^*\approx8.5$ ($m=3$, large $F$)
   the optimum leaves the chain. With the chain imposed, $J_c$ falls with $m$
   (0.175, 0.140, 0.119, 0.104 at $F=20$), as S5 expected; free, it rises.

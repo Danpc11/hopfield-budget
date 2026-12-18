@@ -411,6 +411,9 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | $\varepsilon F^m\ge(1-c\,h^{1/(m-1)})^{-(m-1)}$, $h=P(\text{reach }m)$ (Theorem 3) | proven, all $m$, all $R$ | exact hazard identity |
 | Last checkpoint: $\theta/s\le F(R-1)/(F-R)$ (Theorem 4) | proven | |
 | Converse for productive-edge $J$ (Theorem 5) | proven, all $m$ | $J\le\tfrac A4G(R)[1+O(\delta^2)]$ |
+| Stalling enters as $F\to F\max_iS_i$ (Theorem 6) | proven | exact for uniform $S$; `checks/stalling.py` |
+| T7 exonuclease: discard alone caps the gain at 1.25 | derived from data | observed ~$10^4$ needs stalling; `checks/t7.py` |
+| Ribosome: discard alone caps each step at 1.04–2.9 | derived from data | observed 18–39; `checks/ribosome.py` |
 | Stage shedding above $R^*=\varepsilon F^m$ | measured | $R^*\approx7.1,7.9,8.4$ ($m=3$; $F=20,50,\ge200$); $15.0,17.2$ ($m=4$) |
 | Mandatory chain: $J_c$ falls with $m$ | derived + measured | 0.1748, 0.1402, 0.1190, 0.1041, 0.0928 ($m=2..6$, $F=20$) |
 | Sweep verdict (coarse 9,792 + refine 6,384 points) | measured | A1, A2, S2, S3 pass; S0, S1, S4, S5 fail; `data/dec2026/verdict_sweep.txt` |
@@ -837,3 +840,116 @@ section 9, where the optimal machine sheds stages near collapse, the picture is
 of stages that cost nothing in capacity ($J_c$ rises towards $A/3$) and
 everything in throughput when they are used to reach the limit.
 
+
+## 11. Stalling, and DNA polymerase
+
+### Theorem 6: stalling is free in activity
+
+The template discriminates only by discard: every W rate into 0 is $F$ times the R
+rate, every other W rate equals its R rate. Real proofreaders also *stall*: a
+polymerase extends a mismatched primer far more slowly than a matched one. Let
+the W branch keep the binding rates out of 0, multiply the discard rates by $F$,
+and divide every other move out of bound state $i$ (to $j\ge1$), and the
+product step out of $m$, by a stall factor $S_i\ge1$. Define the error by the
+product fluxes, $\varepsilon=(\pi_W(m)/S_m)/\pi_R(m)$.
+
+**Theorem 6.** (i) The stalled machine has exactly the error, the productive
+current and the traffic of the discard-only machine with state-dependent
+discrimination $F_i=F S_i$. (ii) For a discard-only machine with
+$F_i\le F_{\max}$, the error and the W traffic are at least those with all
+$F_i=F_{\max}$. Hence Theorems 1–5 hold for stalling machines with
+$F\to F_{\rm eff}=F\max_iS_i$, and exactly with $F\to FS$ when $S_i\equiv S$.
+
+*Proof.* (i) In W, the generator of the stalled machine is
+$Q'=DQ_F$, where $Q_F$ is the generator of the discard-only machine with
+$F_i=FS_i$ and $D={\rm diag}(1,1/S_1,\dots,1/S_m)$. Hence
+$\pi'=\pi_F D^{-1}$: occupancies of bound states grow by $S_i$ and the
+occupancy of 0 is unchanged. Every flux $\pi'_iQ'_{ij}=\pi_{F,i}Q_{F,ij}$ is
+unchanged, so traffic is unchanged, and the product flux out of $m$,
+$\pi'_m k/S_m=\pi_{F,m}k$, is that of the discard-only machine. R is untouched.
+(ii) Write the discard rate $F_{\max}k_{i0}$ as $F_ik_{i0}+(F_{\max}-F_i)k_{i0}$:
+an extra killing clock. Coupled on the same path, each W excursion from 0 is
+cut short at the first ring of the extra clock, so its time in every bound
+state and its number of jumps can only fall. The occupancy of $m$ relative to
+0 and the W traffic are monotone in each $F_i$. Theorem 3 bounds $\varepsilon$
+from below in terms of $h$, which lives in R; Theorems 2 and 5 bound
+$J/\text{traffic}$ by a function increasing in $R$; both survive the
+replacement. $\square$
+
+Stalling costs time, not activity: a stalled complex waits without jumping.
+Its only price is that the enzyme is held while it waits, which matters in
+proportion to how often it holds a wrong intermediate. Audit:
+`checks/stalling.py` (`data/dec2026/stalling.json`): equivalence to
+$10^{-14}$ on 2000 random machines with uniform and per-state stalls;
+monotonicity never violated; Theorems 2 and 3 with $F_{\max}$ under adversarial
+search, worst $-1\times10^{-7}$ and $+9\times10^{-16}$ (rounding).
+
+### T7 DNA polymerase
+
+Rates from Dangerfield, Kirmizialtin & Johnson, *J. Biol. Chem.* 298:101627
+(2022), doi:10.1016/j.jbc.2022.101627, 20 °C (Tables 3–5). A matched primer
+moves to the exonuclease site at 0.023 s⁻¹ and is extended at about 400 s⁻¹, so
+each checkpoint loses $r=5.8\times10^{-5}$ of correct product. A mismatch is
+seen up to three positions back (`checks/t7.py`):
+
+| position | $F_i$ (discard) | $S_i$ (stall) | stall share of $\ln F_iS_i$ | mismatch excised |
+|---|---|---|---|---|
+| n-0 | 126 | $1.6\times10^4$ | 0.67 | 0.992 |
+| n-1 | 648 | $\ge4\times10^5$ | 0.67 | 1.000 |
+| n-2 | 1348 | $\ge4\times10^5$ | 0.64 | 1.000 |
+| n-3 | 317 | 84 | 0.43 | 0.61 |
+
+The exonuclease improves fidelity by about $10^4$ (the paper's estimate:
+200 from terminal excision, at least 50 from buried mismatches). With the
+measured loss of correct product, $1.7\times10^{-4}$ over three checkpoints,
+Theorem 3 caps what discard alone can give at **1.25**, even granting every
+checkpoint the best discrimination, $F=1348$. Discard alone would need to lose
+at least 4.5% of correct product, 260 times what T7 loses. With stalling,
+Theorem 6 gives $F_{\rm eff}\ge2\times10^6$ and the cap rises to
+$1.6\times10^6$, above what is observed.
+
+So two thirds of the selectivity of T7 proofreading, on a log scale, is
+stalling, and stalling is what lets it reach $10^4$ while losing one correct
+nucleotide in six thousand. The time it costs is small: with about $10^{-5}$
+mismatches per nucleotide, each held about 0.3 s, the enzyme spends about
+$10^{-3}$ of a 300 nt/s run stalled. This is the content of the authors' own
+remark that selectivity "is largely a function of stalling"; the theorems say
+why it must be so: under an activity budget, discarding pays in correct
+product, stalling only in time.
+
+Caveats. One sequence context, in vitro, exonuclease-competent enzyme with
+thioredoxin; the extension rates at n-1 and n-2 are upper limits, so $S$ there
+is a lower bound; the loss $r$ is computed from rates, not measured as dNTP
+turnover, which is the number that would test this directly.
+
+### The ribosome: the same verdict
+
+For one checkpoint, Theorem 3 reads: losing a fraction $\ell$ of right
+substrate, discard alone improves the error at most $1+(F-1)\ell$, which for
+small $\ell$ is $1+k_d^W/k_f^R$ (wrong discard rate over right forward rate),
+whatever the right discard rate is (`checks/ribosome.py`).
+
+| step (E. coli, Phe-tRNA on UUC) | observed gain | discard alone, at most | forward discrimination |
+|---|---|---|---|
+| initial selection, 20 °C$^a$ | 39 | 2.9 | GTPase 21× |
+| proofreading, 20 °C$^a$ | ≥18 | 2.6 | peptide bond 12× |
+| proofreading, 37 °C$^b$ | 18 | 1.04 | accommodation 650× |
+
+$^a$ Zaher & Green, *Mol. Cell* 39:110 (2010), doi:10.1016/j.molcel.2010.06.009,
+wild type, polymix 5 mM Mg²⁺. $^b$ Wohlgemuth, Pohl & Rodnina, *EMBO J.*
+29:3701 (2010), doi:10.1038/emboj.2010.229.
+
+The ribosome is not a Hopfield discard machine either: in both of its stages
+most of the selectivity is a slower forward step for the wrong substrate
+(induced fit), which Theorem 6 makes free in activity. Johansson, Zhang &
+Ehrenberg, *PNAS* 109:131 (2012), doi:10.1073/pnas.1116480109, measure a
+linear trade-off between cognate efficiency and accuracy in initial
+selection, $(k_{cat}/K_m)^c=k_a(d-A)/(d-1)$; for a single step our $m=2$ law
+is likewise linear in the distance to the limit.
+
+**What section 11 says.** In both copying machines with measured rates, the
+fidelity that discard could buy at the measured loss of correct substrate is
+1.04–2.9 per step, and what is observed is 18–$10^4$. The theorems explain the
+choice: under a budget of transitions, discarding costs correct product at the
+rate Theorem 3 fixes, while stalling costs only waiting time, and waiting is
+spent almost entirely on the rare wrong substrate.
