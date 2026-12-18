@@ -131,6 +131,18 @@ extra killing clock). Hence every bound holds with $F\to F\max_iS_i$, exactly
 with $FS$ for uniform $S$. Stalling costs only time: the enzyme is held while it
 waits, mostly on the rare wrong substrate (T7: ~$10^{-3}$ of run time).
 
+**R11. The efficiency-plane law (THEORY.md §12).** Per checkpoint, exactly,
+$G=1+(F_{\rm eff}-1)\ell$ and $J=k_b(F_{\rm eff}-G)/(F_{\rm eff}-1)$, with
+$\ell$ the right-substrate loss, $F_{\rm eff}=F\,S$ (discard ratio × forward
+ratio) and $k_b\le A/4$ the binding rate; a bound for any network (Theorems 3, 6).
+Fidelity per unit loss $(G-1)/\ell=F_{\rm eff}-1$; throughput falls linearly with
+accuracy. **This is exactly the straight-line efficiency–accuracy trade-off
+measured for E. coli ribosomes by Johansson, Zhang & Ehrenberg (PNAS 2012,
+doi:10.1073/pnas.1116480109), with their $d=k_c^ck_d^{nc}/(k_c^{nc}k_d^c)$ (Zhang
+2015, Eqs. 3–4) equal to our $F\,S$ and their $k_a$ the binding budget.** Our
+theorems turn their one-step lines into the frontier for every network. Lead the
+data section with this: an existing measurement, across many codons, of the law.
+
 **Audits.** `checks/converse.py`, `checks/stalling.py`: adversarial searches
 (Nelder–Mead, many starts) find no counterexample; worst cases at rounding level
 ($3\times10^{-13}$; stalling equivalence $10^{-14}$; heterogeneous-$F$ bounds
@@ -241,7 +253,25 @@ by nsp12/7/8 must be $\le2$–$4\times10^{-3}$ s⁻¹ ($S\ge8\times10^4$)**, unl
 discriminates differently inside the replicase. Not measured anywhere we found
 (candidate to check: Ferron et al. PNAS 2018, doi:10.1073/pnas.1718806115).
 
-### 4.6 Predictions to state in the paper
+### 4.6 Observations the law explains (THEORY.md §12)
+- **What each machine throws away.** Tolerated loss of right substrate falls by
+  four orders of magnitude with what a discard destroys: ribosome initial
+  selection (intact ternary complex released, costs only activity) >40% in vivo
+  (Johansson 2012 inference; 2% in vitro at 20 °C, Zaher & Green 2010);
+  ribosome proofreading (GTP) <10%; synthetase editing (ATP + amino acid)
+  0.2–4%; exonuclease proofreading (dNTP→dNMP) $6\times10^{-5}$–$1.4\times10^{-3}$.
+  An observation, in vitro and in vivo mixed; present it as such.
+- **T4 antimutators.** Gillin & Nossal, JBC 1976 (doi:10.1016/S0021-9258(17)33149-6,
+  Table II): antimutator CB120 turns over 10–100× more nucleotide per
+  incorporation (0.075 vs 0.004 dTMP/dTMP on sperm DNA) without a more active
+  exonuclease, from slower translocation. In the law: same $F_{\rm eff}$, larger
+  $\ell$, higher on the same line. Clayton et al., JBC 1979
+  (doi:10.1016/S0021-9258(17)37742-6, abstract only): lowering dNTP makes mutator,
+  wild type and antimutator converge to nearly the same error — the law's
+  collapse onto one line. Numbers needed from Clayton 1979 and Muzyczka 1972
+  (doi:10.1016/S0021-9258(19)44602-4) PDFs (open access at jbc.org).
+
+### 4.7 Predictions to state in the paper
 1. SARS-CoV-2 RdRp mismatch extension ≤ $4\times10^{-3}$ s⁻¹ (above).
 2. T7 dNTP→dNMP turnover per incorporated nucleotide ~$10^{-4}$ (if ~5%, T7 would
    be discarding). Check Dangerfield & Johnson JBC 2023 (doi:10.1016/j.jbc.2022.102744):
@@ -371,6 +401,7 @@ SI: full proofs (THEORY.md §10–11), audits, stage shedding, $J_c$.
 
 - Author list, affiliations (INMEGEN), corresponding author, ORCIDs, funding,
   competing interests, author contributions.
+- PDFs of Clayton et al. 1979 JBC and Muzyczka et al. 1972 JBC (T4 mutator/antimutator error vs turnover; quantitative test of the law's collapse).
 - PDFs to confirm details (not read in full): Ravasio 2026 *Science*;
   Dangerfield & Johnson 2023 *JBC*; Ferron 2018 *PNAS* (any nsp12 mismatch
   extension rate?); Johnson & Johnson 2001 *JBC* (Pol γ single-mismatch rates);

@@ -417,6 +417,8 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | Polymerases: T7 > Pol ε > Pol γ in fidelity per correct nucleotide lost | derived from data | all 67–83% stalling; `checks/polymerases.py` |
 | Synthetase editing sits on the Theorem 3 frontier | derived from data | 40–480 orders per loss; `checks/discard_machines.py` |
 | SARS-CoV-2: mismatch extension ≤ $4\times10^{-3}$ s⁻¹ | prediction | ExoN alone has $F=1/43$ |
+| Efficiency-plane law $G=1+(F_{\rm eff}-1)\ell$, $J=k_b(F_{\rm eff}-G)/(F_{\rm eff}-1)$ | proven (exact per checkpoint; bound for any network) | = Ehrenberg's measured linear trade-off, with $d=F\,S$; `checks/efficiency_law.py` |
+| T4 antimutators move up one line of fixed $F_{\rm eff}$ | consistent (qualitative) | Gillin & Nossal 1976; Clayton 1979 numbers needed |
 | Stage shedding above $R^*=\varepsilon F^m$ | measured | $R^*\approx7.1,7.9,8.4$ ($m=3$; $F=20,50,\ge200$); $15.0,17.2$ ($m=4$) |
 | Mandatory chain: $J_c$ falls with $m$ | derived + measured | 0.1748, 0.1402, 0.1190, 0.1041, 0.0928 ($m=2..6$, $F=20$) |
 | Sweep verdict (coarse 9,792 + refine 6,384 points) | measured | A1, A2, S2, S3 pass; S0, S1, S4, S5 fail; `data/dec2026/verdict_sweep.txt` |
@@ -1045,3 +1047,73 @@ effect is stalling, and with matched extension about 300 s⁻¹ (Dangerfield et 
 primer at most $2$–$4\times10^{-3}$ s⁻¹ ($S\ge8\times10^4$). That rate has not been
 measured; it is a prediction. Either it holds, or ExoN discriminates very
 differently inside the replication complex.
+
+## 12. The law of the efficiency plane, and where it was already measured
+
+**The law (one checkpoint, exact).** A checkpoint with right/wrong discard rates
+$k_d^R,k_d^W$ and forward rates $k_f^R,k_f^W$ loses a fraction
+$\ell=k_d^R/(k_d^R+k_f^R)$ of right substrate and improves the error by
+
+$$G=1+(F_{\rm eff}-1)\,\ell,\qquad F_{\rm eff}=F\,S=\frac{k_d^W}{k_d^R}\cdot\frac{k_f^R}{k_f^W}.$$
+
+Right throughput per binding attempt is $1-\ell$, so at binding rate $k_b$
+
+$$J=k_b\,\frac{F_{\rm eff}-G}{F_{\rm eff}-1}.$$
+
+With $k_b\le A/4$ (C1) this is Theorem 2 at $m=2$ with equality, now with
+$F\to F_{\rm eff}$ (Theorem 6), and by Theorems 3 and 6 no network with the same
+$F_{\rm eff}$ does better. For $k$ checkpoints Theorem 3 gives
+$G\le[1+(F_{\rm eff}-1)(1-h^{1/k})]^k$. Two consequences that can be read off
+data: the fidelity bought per unit loss, $(G-1)/\ell$, equals $F_{\rm eff}-1$ at
+a checkpoint and is bounded by it in any network; and at fixed $F_{\rm eff}$
+throughput falls *linearly* with accuracy. `checks/efficiency_law.py` checks the
+identity on $10^4$ random checkpoints and on the ribosome, T7 and Pol ε rates.
+
+**It has been measured, for the ribosome.** Johansson, Zhang & Ehrenberg, *PNAS*
+2012 (doi:10.1073/pnas.1116480109), varied Mg²⁺ and found that cognate efficiency
+falls on straight lines against initial-selection accuracy,
+$(k_{cat}/K_m)^c=k_a(d-A)/(d-1)$, for every near-cognate codon they read, with
+$d$ from 1530 to 24 900 (Table 2; wobble 9). Zhang et al., *PNAS* 2015
+(doi:10.1073/pnas.1506823112, Eqs. 3–4) define
+$d=k_c^c k_d^{nc}/(k_c^{nc}k_d^c)$ and $A=1+(d-1)\,a/(1+a)$ with $a=k_d^c/k_c^c$.
+Term by term this is our law: $k_a=k_b$, $A=G$, $a/(1+a)=\ell$, and
+$d=F_{\rm eff}$ — the off-rate ratio times the forward ratio, exactly the
+combination Theorem 6 says is the only one that matters. Their lines were
+derived for a one-step scheme; the theorems make them the frontier for any
+network, at any number of internal steps, and identify $k_a$ with the binding
+budget. Their in vivo inference, $A>0.4\,d$, means the ribosome's initial
+selection rejects more than about 40% of cognate ternary complexes, at least
+1.7 binding attempts per accepted cognate tRNA.
+
+**What each machine throws away.** Rejection at initial selection releases an
+intact ternary complex: it costs binding attempts, that is activity, and no
+material. Every other discard destroys something:
+- the ribosome's proofreading spends a GTP (cognate rejection under 10%, Zaher &
+  Green 2010);
+- synthetase editing spends an ATP and the amino acid (0.2–4%, section 11);
+- exonuclease proofreading turns a dNTP into a dNMP (loss $6\times10^{-5}$ to
+  $1.4\times10^{-3}$).
+
+The loss each machine tolerates falls in that order, by four orders of
+magnitude. This is an observation, with in vitro and in vivo numbers mixed (the
+in vitro initial-selection loss is 2% at 20 °C in Zaher & Green), not a theorem.
+But it is what the two costs predict: where discard only spends activity, a
+machine can afford to discard much; where it destroys material, it buys its
+fidelity by stalling.
+
+**Antimutators.** For the T4 polymerase the same law reads a 1970s puzzle.
+Gillin & Nossal, *JBC* 1976 (doi:10.1016/S0021-9258(17)33149-6, Table II), found
+that the antimutator CB120 turns over 10–100 times more nucleotide per
+incorporation than wild type, 0.075 against 0.004 dTMP per dTMP on sperm DNA,
+without a more active exonuclease, and attributed it to slower translocation. In
+the law, a slower forward step for *both* substrates leaves $S$ and $F$ alone
+and raises $\ell$: the antimutator moves up the same line, buying fidelity with
+correct product. Clayton et al., *JBC* 1979 (doi:10.1016/S0021-9258(17)37742-6,
+abstract) lowered dNTP concentration, which raises $\ell$ for every enzyme, and
+found that mutator, wild type and antimutator converge to nearly the same
+misincorporation frequency, with the misinsertion step itself independent of
+substrate and phenotype. That is the law's collapse: enzymes that differ only in
+their partition sit on one line of fixed $F_{\rm eff}$. The numbers behind
+Clayton's figure (and Muzyczka et al. 1972, doi:10.1016/S0021-9258(19)44602-4)
+are needed to test the collapse quantitatively; both papers are open access at
+jbc.org but could not be retrieved here.
