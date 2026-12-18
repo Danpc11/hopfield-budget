@@ -1,0 +1,35 @@
+
+========================================================================
+FRAMEWORK 1 -- can we derive SATURATION from a finite budget?
+========================================================================
+ Earlier work: Schaaper & Radman, EMBO J 8:3511 (1989)
+ What we add: saturation as a BOUND, not as a mechanism.
+ This is the other axis of Owen, Gingrich & Horowitz, PRX 10:011066 (2020):
+   their bound is on the FORCE; ours is on the ACTIVITY.
+
+ [!] S0  FAIL      The eps grid resolves the wall better than 1/5 of the smallest excess measured. Without this the walls are quantised and S1-S4 mean nothing.
+          m=2 F=50: grid step 0.1637 (log), smallest excess 0.0077 -> TOO COARSE
+          m=3 F=50: grid step 0.1637 (log), smallest excess 0.2487 -> TOO COARSE
+ [!] S1  FAIL      The effective number of stages goes down as J0 goes up (converged points only).
+          not monotone at [(3, 50.0)]
+ [+] S2  PASS      The largest excess is more than 5 times the convergence drift, so the signal is bigger than the search bias.
+          m=2 F=50: largest excess 8.976, drift 0.000 -> ok
+          m=3 F=50: largest excess 0.251, drift 0.000 -> ok
+ [+] S3  PASS      Michaelis-Menten is ruled out: the implied V changes by more than 15%.
+          m=2 F=50: V=8.55, spread 36%
+          m=3 F=50: V=7.76, spread 135%
+ [!] S4  FAIL      The pole fit gives R^2 > 0.99 with a finite positive J_c.
+          m=2 F=50: R^2=0.91743, J_c=None
+          m=3 F=50: R^2=0.12927, J_c=None
+ [!] S5  FAIL      J_c goes down from m=2 to m=3 (it scales with the cycle length).
+          F=50: J_c(m=2)=0.1818 (exact) -> J_c(m=3)>=0.3268  does NOT go down  [direct, collapse.py]
+
+ --- test against the CLOSED-FORM LAW (no free parameter) ---
+ [+] A1  PASS      The closed-form law matches the sweep within 2%, with NO free
+          parameter: L(r) is inverted at each J0 and eps(r) follows.
+          m=2 F=50: largest residual 0.76% over 12 points, J_c = 0.1818
+ [+] A2  PASS      The residuals are biased low by about 1%, which is the measured
+          search bias: the law is the true wall and the numerics sit above it.
+          m=2 F=50: mean residual -0.13% (biased low, as expected)
+
+========================================================================

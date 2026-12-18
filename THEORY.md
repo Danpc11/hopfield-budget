@@ -407,6 +407,7 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | Series design is the global optimum below $R^*$ (converse) | measured | full template equals series to $10^{-8}$, $m=2,3,4$; exact at $m=2$ |
 | Stage shedding above $R^*=\varepsilon F^m$ | measured | $R^*\approx7.1,7.9,8.4$ ($m=3$; $F=20,50,\ge200$); $15.0,17.2$ ($m=4$) |
 | Mandatory chain: $J_c$ falls with $m$ | derived + measured | 0.1748, 0.1402, 0.1190, 0.1041, 0.0928 ($m=2..6$, $F=20$) |
+| Sweep verdict (coarse 9,792 + refine 6,384 points) | measured | A1, A2, S2, S3 pass; S0, S1, S4, S5 fail; `data/dec2026/verdict_sweep.txt` |
 | Converse for general $m$, proof | **open** | numerical only |
 | $J_c=A/2(m+1)$, ratio $0.75$ | **retracted** | used $L(0)$, not $\min_r L(r)$ |
 
@@ -478,6 +479,37 @@ One convergence point is settled: at $J_0=2.083\times10^{-3}$ the $m=3$ wall is
 earlier figure of 4.8, obtained with three starts, was a search failure.
 
 ---
+
+### The branch and bound sweep (December 2026)
+
+The coarse stage (9,792 points) and a sized refine stage (6,384 points, span
+1.25 around each coarse wall, log step 0.01, seeds 0 and 1; 2 h 26 min on 24
+workers) gave 4,198 feasible, 264 proven infeasible and 1,922 undetermined
+points in refine. `verdict.py`, with its criteria unchanged:
+
+| | result | detail |
+|---|---|---|
+| A1 | PASS | $m=2$, $F=50$: largest residual 0.76% over 12 points, no free parameter |
+| A2 | PASS | mean residual $-0.13\%$, biased low as the search bias predicts |
+| S2 | PASS | drift 0.000 at both $m$ |
+| S3 | PASS | Michaelis-Menten ruled out (implied $V$ spreads 36%, 135%) |
+| S0 | FAIL | grid step 0.164 (log) against smallest excess 0.0077 ($m=2$), 0.249 ($m=3$) |
+| S1 | FAIL | $m=3$, $F=50$ not monotone |
+| S4 | FAIL | pole fit $R^2=0.917$ ($m=2$), $0.129$ ($m=3$) |
+| S5 | FAIL | direct, `collapse.py` |
+
+S0 cannot pass on any finite grid, and this is now understood: by the approach
+law the excess $\varepsilon F^m-1$ goes to zero as $J_0^{1/(m-1)}$, so the
+smallest excess measured shrinks with the lowest $J_0$ sampled. The guard does
+what it was written to do (it says the grid quantises the low-$J_0$ walls), and
+the continuous inverse wall `collapse.jmax_at_ratio` replaces the grid where
+resolution matters. S4 fails because the wall is not a pole: at $m=2$ it ends at
+the finite $J_c=A/L_{\min}$ with $L(r)$ non-monotone, and at $m\ge3$ the
+optimum reaches $J_c$ at finite $\varepsilon$ (stage shedding, $\varepsilon\to1/F$).
+S1 at $m=3$ is consistent with shedding being a discrete change of path seen
+through branch and bound points that are not all converged; it is not claimed
+either way. The pole and monotone-stage pictures that S1 and S4 encode are
+therefore replaced by the approach law and stage shedding of section 10.
 
 ## 10. The approach law
 

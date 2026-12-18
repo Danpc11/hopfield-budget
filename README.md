@@ -213,6 +213,12 @@ Without a sweep: E1 passes ($|E-1| = 1.1\times10^{-16}$, fixed window), E2 passe
 1993), L2 passes. S5 is evaluated directly with `collapse.py` and fails; the
 rest of saturation reports NO DATA until the sweep runs.
 
+With the sweep (coarse 9,792 points, refine 6,384): A1 passes (0.76% largest
+residual, no free parameter), A2, S2 and S3 pass; S0, S1, S4 and S5 fail. S0
+fails on any finite grid because the excess over $F^{-m}$ vanishes as
+$J_0^{1/(m-1)}$; S4 fails because the wall ends at a finite $J_c$, not a pole.
+See THEORY.md, "The branch and bound sweep", and `data/dec2026/verdict_sweep.txt`.
+
 ## Conventions enforced in code
 
 1. **Three-valued status.** An infeasible root relaxation proves impossibility; a
