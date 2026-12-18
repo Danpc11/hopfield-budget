@@ -99,7 +99,16 @@ def main():
     ap.add_argument("--out", default="results")
     ap.add_argument("--chunk", type=int, default=4,
                     help="points sent to a worker at a time")
+    ap.add_argument("--span", type=float, default=None,
+                    help="refine only: multiplicative window around the coarse wall")
+    ap.add_argument("--log-step", type=float, default=None,
+                    help="refine only: log step of the eps grid (S0 checks it)")
+    ap.add_argument("--seeds", type=int, nargs="*", default=None,
+                    help="refine only: seeds to run")
     a = ap.parse_args()
+    for k, v in (("span", a.span), ("log_step", a.log_step), ("seeds", a.seeds)):
+        if v is not None:
+            REFINE[k] = v
 
     jobs = a.jobs or max(1, (os.cpu_count() or 2) - 1)
     pts = build_grid(a.preset, a.out)
