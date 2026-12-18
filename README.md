@@ -211,6 +211,12 @@ The three items left open at $m=3$ are closed; details and tables in
   nucleotide discarded: T7 ($3.6\times10^4$ orders per unit loss) > Pol ε
   ($3$–$17\times10^3$) > Pol γ ($0.5$–$1.7\times10^3$). All get 67–83% of their
   proofreading selectivity from stalling (`checks/polymerases.py`).
+- **Synthetases are the discard machine, and pay for it.** Their transfer step does
+  not discriminate, so editing is pure discard: IleRS and LeuRS sit exactly on the
+  Theorem 3 frontier, 100-1000 times less efficient than the polymerases.
+- **Prediction for SARS-CoV-2.** Its exonuclease alone prefers matched ends
+  ($F=1/43$), so the 13-21-fold fidelity it gives must come from stalling: the RdRp
+  should extend a mismatched primer at most $4\times10^{-3}$ s⁻¹ (`checks/discard_machines.py`).
 - **Stage shedding.** Above an error ratio $R^*\approx8.5$ ($m=3$, large $F$)
   the optimum leaves the chain. With the chain imposed, $J_c$ falls with $m$
   (0.175, 0.140, 0.119, 0.104 at $F=20$), as S5 expected; free, it rises.

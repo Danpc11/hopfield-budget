@@ -415,6 +415,8 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | T7 exonuclease: discard alone caps the gain at 1.25 | derived from data | observed ~$10^4$ needs stalling; `checks/t7.py` |
 | Ribosome: discard alone caps each step at 1.04–2.9 | derived from data | observed 18–39; `checks/ribosome.py` |
 | Polymerases: T7 > Pol ε > Pol γ in fidelity per correct nucleotide lost | derived from data | all 67–83% stalling; `checks/polymerases.py` |
+| Synthetase editing sits on the Theorem 3 frontier | derived from data | 40–480 orders per loss; `checks/discard_machines.py` |
+| SARS-CoV-2: mismatch extension ≤ $4\times10^{-3}$ s⁻¹ | prediction | ExoN alone has $F=1/43$ |
 | Stage shedding above $R^*=\varepsilon F^m$ | measured | $R^*\approx7.1,7.9,8.4$ ($m=3$; $F=20,50,\ge200$); $15.0,17.2$ ($m=4$) |
 | Mandatory chain: $J_c$ falls with $m$ | derived + measured | 0.1748, 0.1402, 0.1190, 0.1041, 0.0928 ($m=2..6$, $F=20$) |
 | Sweep verdict (coarse 9,792 + refine 6,384 points) | measured | A1, A2, S2, S3 pass; S0, S1, S4, S5 fail; `data/dec2026/verdict_sweep.txt` |
@@ -995,3 +997,51 @@ da Silva & Reha-Krantz, *NAR* 2007, doi:10.1093/nar/gkm591, but no matched-end
 rate), phi29 (matched-end exo entry 11.5 s⁻¹ in binary complexes without dNTP,
 Dahl et al., *Biochemistry* 2014, doi:10.1021/bi501216a), Pol III and Klenow
 (fold effects only in open sources), Pol δ (no exonuclease rate).
+
+RB69 (Xia et al., *J. Mol. Biol.* 2011, doi:10.1016/j.jmb.2010.12.033, 25 °C, wild
+type) lacks the matched-end excision rate, but the discard cap $1+x_w/e_m$ does
+not need it: for a T:G and an A:C terminus, excision 32 and 37 s⁻¹ against
+matched extension 118 and 96 s⁻¹ (100 µM dNTP) cap discard at 1.27–1.38, while
+the partition with mismatch extension ($5.9$–$7\times10^{-2}$ s⁻¹) gives about
+540. The same pattern, a fifth time. (Their exo+/exo− reporter assay shows only
+3.6-fold, but it counts all mutations in a gap-filling assay, not the terminal
+partition.)
+
+### A true discard machine: synthetase editing
+
+Aminoacyl-tRNA synthetases edit by hydrolysis, and their transfer step does not
+discriminate: *E. coli* LeuRS transfers Leu and Nva at 58 and 64 s⁻¹ (Cvetesic,
+Perona & Gruic-Sovulj, *JBC* 2012, doi:10.1074/jbc.M112.372151), IleRS Ile and
+Val at 0.7 and 0.4 s⁻¹ (Dulic et al., *JBC* 2010, doi:10.1074/jbc.M110.133553).
+So $S\approx1$: post-transfer editing is the template's discard checkpoint. Its
+discrimination is large, deacylation 64 against 0.058 s⁻¹ for Val- and Ile-tRNA
+in IleRS (Cvetesic, Bilus & Gruic-Sovulj, *JBC* 2015, doi:10.1074/jbc.M115.648568),
+310 against 0.098 s⁻¹ for Nva- and Leu-tRNA in LeuRS, 37 °C. The forward step
+competing with editing (release of the aa-tRNA) is not measured; it is at least
+the steady-state turnover, so we scan it (`checks/discard_machines.py`):
+
+| enzyme | release $k_f$ (s⁻¹) | cognate lost | gain | Theorem 3 cap | orders per loss |
+|---|---|---|---|---|---|
+| IleRS (Val) | 1.3 / 3 / 10 | 4.3% / 1.9% / 0.6% | 48 / 22 / 7.4 | 48 / 22 / 7.4 | 38 / 69 / 149 |
+| LeuRS (Nva) | 5 / 20 / 59 | 1.9% / 0.5% / 0.17% | 62 / 16 / 6.2 | 62 / 16 / 6.2 | 91 / 248 / 479 |
+
+Whatever the release rate, the synthetases sit **on** the Theorem 3 frontier:
+they are what the theorem describes, and they pay its price, 40–480 orders of
+fidelity per unit loss against 500–36 000 for the polymerases. The cost is
+visible in vivo: IleRS mutants that edit cognate Ile-tRNA burn 18 to 1100 times
+the stoichiometric ATP and grow worse (Zivkovic et al., *NAR* 2022,
+doi:10.1093/nar/gkac207).
+
+### A proofreader whose discard runs backwards: SARS-CoV-2 ExoN
+
+In isolation, the nsp10/nsp14 exonuclease removes a matched dsRNA 3' end at
+2.0 s⁻¹ and an A:A mismatch at 0.046 s⁻¹ (Dangerfield, Kirmizialtin & Johnson,
+*ACS Bio Med Chem Au* 2022, doi:10.1021/acsbiomedchemau.2c00046): $F=1/43$. By
+Theorem 3 discard with $F<1$ can only make the error worse. Yet ExoN knockout
+lowers fidelity 13–21-fold in cells (Eckerle et al., *PLoS Pathog.* 2010,
+doi:10.1371/journal.ppat.1000896). If those rates hold in the replicase, the whole
+effect is stalling, and with matched extension about 300 s⁻¹ (Dangerfield et al.,
+*JBC* 2026, doi:10.1016/j.jbc.2026.111457) the RdRp must extend a mismatched
+primer at most $2$–$4\times10^{-3}$ s⁻¹ ($S\ge8\times10^4$). That rate has not been
+measured; it is a prediction. Either it holds, or ExoN discriminates very
+differently inside the replication complex.

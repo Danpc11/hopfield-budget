@@ -44,6 +44,10 @@ ENZYMES = {
     "Pol gam, T:T":        dict(x_m=0.05,  x_w=0.4,  e_m=37.0,           e_w=0.1),
 }
 EXTRA = {"Pol gam, with nucleotides (abstract)": dict(gain=200.0, r=0.05 / 37)}
+# RB69 (Xia et al., J Mol Biol 2011, doi:10.1016/j.jmb.2010.12.033, 25 C, wt, Tables 1, 3, 4):
+# matched excision not available, so only the gain and the discard cap 1 + x_w/e_m.
+PARTIAL = {"RB69, T:G (HS1B)": dict(x_w=32.0, e_m=mm(200, 70), e_w=5.9e-4 * 100),
+           "RB69, A:C (HS2B)": dict(x_w=37.0, e_m=mm(160, 66), e_w=7e-4 * 100)}
 
 
 def metrics(x_m, x_w, e_m, e_w):
@@ -58,10 +62,15 @@ def main():
     out = {k: metrics(**v) for k, v in ENZYMES.items()}
     for k, v in EXTRA.items():
         out[k] = dict(r=v["r"], gain=v["gain"], eff=math.log10(v["gain"]) / v["r"])
+    for k, v in PARTIAL.items():
+        out[k] = dict(gain=1 + v["x_w"] / v["e_w"], cap=1 + v["x_w"] / v["e_m"],
+                      S=v["e_m"] / v["e_w"], speed=v["e_m"], partial=True)
     print(f"{'enzyme':38} {'speed':>6} {'lost r':>8} {'F':>6} {'S':>8} {'stall':>5} "
           f"{'gain':>7} {'cap':>6} {'eff':>8}")
-    for k, v in sorted(out.items(), key=lambda kv: -kv[1]["eff"]):
-        if "F" in v:
+    for k, v in sorted(out.items(), key=lambda kv: -kv[1].get("eff", 0)):
+        if v.get("partial"):
+            print(f"{k:38} {v['speed']:6.0f} {'?':>8} {'?':>6} {v['S']:8.2g} {'?':>5} {v['gain']:7.3g} {v['cap']:6.3f} {'?':>8}")
+        elif "F" in v:
             print(f"{k:38} {v['speed']:6.0f} {v['r']:8.1e} {v['F']:6.0f} {v['S']:8.2g} "
                   f"{v['stall_share']:5.2f} {v['gain']:7.3g} {v['cap']:6.3f} {v['eff']:8.2g}")
         else:
