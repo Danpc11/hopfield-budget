@@ -289,3 +289,23 @@ def test_converse_near_the_limit():
                 assert o["th_last"] / o["s_last"] <= F * (R - 1) / (F - R) * (1 + 1e-9)
                 assert o["J"] / o["traffic"] <= cv.G(R, m, F) / 4 * corr * (1 + 1e-9)
     assert hits > 100
+
+    # Large F: perturbed series designs with kill rate between 2/F and 1/2 reach R < F.
+    for m, F, need in ((3, 1000.0, 100), (4, 1000.0, 20)):
+        c = 1 - 1 / F; hits = 0
+        rng = np.random.default_rng(11)
+        for _ in range(400):
+            L = np.full((m + 1, m + 1), -22.0)
+            for i in range(m): L[i, i + 1] = 0.0
+            L[m, 0] = 0.0
+            for i in range(1, m): L[i, 0] = rng.uniform(np.log(2 / F), np.log(0.5))
+            L += rng.normal(0, 0.5, L.shape)
+            K = np.exp(L); np.fill_diagonal(K, 0)
+            o = cv.observables(K, m, F); R = o["R"]
+            assert np.log(R) >= -(m - 1) * np.log(1 - c * o["h"] ** (1 / (m - 1))) - 1e-9
+            if R < F:
+                hits += 1
+                corr = 1 + np.log(R) / c * F * (R - 1) / (F - R)
+                assert o["th_last"] / o["s_last"] <= F * (R - 1) / (F - R) * (1 + 1e-9)
+                assert o["J"] / o["traffic"] <= cv.G(R, m, F) / 4 * corr * (1 + 1e-9)
+        assert hits >= need

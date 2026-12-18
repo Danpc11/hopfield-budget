@@ -609,7 +609,9 @@ The proof follows.
 and for the productive-edge current the code optimises (up to a factor
 $1+O(\delta^2)$). Every statement is audited adversarially by `checks/converse.py`
 (`data/dec2026/converse.json`) and by two tests, one of them on near-limit
-designs: no counterexample; the worst cases are at rounding level ($3\times10^{-13}$).**
+designs ($m=3,4$ at $F=20$ and $F=1000$, where the random search of the
+audit rarely reaches $R<F$): no counterexample; the worst cases are at rounding
+level ($3\times10^{-13}$).**
 
 **Excursions.** The two branches meet only at the free state $0$, so the
 stationary weights of each branch are those of the branch chain alone, rescaled
