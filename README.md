@@ -185,6 +185,15 @@ The three items left open at $m=3$ are closed; details and tables in
 - **The optimum is a chain, exactly.** Near the limit the optimal design is
   $m-1$ checkpoints in series with equal rejection ratios, written in closed
   form in `hopfield/series.py`; the full search matches it to $10^{-8}$.
+- **The converse is a theorem.** For any rates on the complete template,
+  $\varepsilon F^m\ge(1-c\,\zeta^{1/(m-1)})^{-(m-1)}e^{cb}$ with $c=1-1/F$,
+  $\zeta$ the release probability per binding and $b$ the discard probability
+  after reaching $m$. With four transitions per binding this bounds the
+  released current by $\tfrac A4[(1-R^{-1/(m-1)})/(1-1/F)]^{m-1}$, which is the
+  law. Proven for every $m$ for the released current and for the
+  productive-edge current at $m=2$; at $m\ge3$ the productive-edge current is
+  proven up to internal laps (THEORY.md, "The converse, proven";
+  audit in `checks/converse.py`).
 - **Stage shedding.** Above an error ratio $R^*\approx8.5$ ($m=3$, large $F$)
   the optimum leaves the chain. With the chain imposed, $J_c$ falls with $m$
   (0.175, 0.140, 0.119, 0.104 at $F=20$), as S5 expected; free, it rises.

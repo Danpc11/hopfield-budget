@@ -404,11 +404,15 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | $J_c=A\max_x(\text{fwd}-\text{bwd})/\text{traffic}$ | derived | homogeneity; reproduces $A/L_{\min}$ at $m=2$ to $10^{-5}$ |
 | $J_c$ rises with $m$ (S5 fails) | measured | 0.1748, 0.3175, 0.3324 for $m=2,3,4$ at $F=20$ |
 | Approach law $\varepsilon F^m-1\simeq(m-1)(1-\tfrac1F)(4J_0/A)^{1/(m-1)}$ | derived (achievability), all $m$ | exact series design, `hopfield/series.py` |
-| Series design is the global optimum below $R^*$ (converse) | measured | full template equals series to $10^{-8}$, $m=2,3,4$; exact at $m=2$ |
+| Series design is the global optimum below $R^*$ | measured | full template equals series to $10^{-8}$, $m=2,3,4$ |
+| Product inequality $h\le\prod(1-a_i)$ (Lemma 1) | proven | induction on killing states; adversarial audit, worst $3\times10^{-15}$ |
+| $\varepsilon F^m\ge(1-c\zeta^{1/(m-1)})^{-(m-1)}e^{cb}$ (Theorem 1) | proven, all $m$ | equality for the series design |
+| Converse for released current, $J_{\rm rel}\le\tfrac A4G(R)$ | proven, all $m$, all $R$ | Theorem 2 |
+| Converse for productive-edge $J$ | proven $m=2$; $m\ge3$ up to laps | laps $<10^{-5}$ of $J$ at the optimum |
 | Stage shedding above $R^*=\varepsilon F^m$ | measured | $R^*\approx7.1,7.9,8.4$ ($m=3$; $F=20,50,\ge200$); $15.0,17.2$ ($m=4$) |
 | Mandatory chain: $J_c$ falls with $m$ | derived + measured | 0.1748, 0.1402, 0.1190, 0.1041, 0.0928 ($m=2..6$, $F=20$) |
 | Sweep verdict (coarse 9,792 + refine 6,384 points) | measured | A1, A2, S2, S3 pass; S0, S1, S4, S5 fail; `data/dec2026/verdict_sweep.txt` |
-| Converse for general $m$, proof | **open** | numerical only |
+| Laps with vanishing per-visit rejection, $m\ge3$ | **open** | the one remaining case |
 | $J_c=A/2(m+1)$, ratio $0.75$ | **retracted** | used $L(0)$, not $\min_r L(r)$ |
 
 ### The three open items, settled (December 2026)
@@ -514,8 +518,9 @@ therefore replaced by the approach law and stage shedding of section 10.
 ## 10. The approach law
 
 **Status: achievability derived for every $m$ (an explicit design attains the
-law, exactly); the converse, that nothing beats that design, is exact at $m=2$
-and verified numerically to $10^{-8}$ at $m=3,4$, not proven.**
+law, exactly). Converse proven for every $m$ for the released current, and for
+the productive-edge current at $m=2$; at $m\ge3$ the productive-edge current is
+proven up to internal laps (see "The converse, proven").**
 
 $$\boxed{\;\varepsilon_{\min}(J_0)=F^{-m}\Bigl[1+(m-1)\bigl(1-\tfrac1F\bigr)\Bigl(\frac{4J_0}{A}\Bigr)^{1/(m-1)}+\dots\Bigr]\;}$$
 
@@ -596,8 +601,139 @@ $m$**: $J_{\max}\ge J_{\rm law}(1+O(\delta))$.
 point of the scan ($m=2,3,4$; $F=20,50$; $\delta=10^{-3}$ to $10^{-1}$; where it
 differs, by at most $10^{-4}$, it is below, i.e. the search fell short). At $m=2$
 the series design is the triangle of section 5 and reproduces its closed form.
-A proof that no other design on the complete graph does better is the one open
-step.
+The proof follows.
+
+### The converse, proven
+
+**Status: proven for the released current at every $m$ and every error, and for
+the productive-edge current at $m=2$. At $m\ge3$ the productive-edge current is
+proven up to internal laps, with the one remaining condition stated below.
+Every statement is audited adversarially by `checks/converse.py`
+(`data/dec2026/converse.json`): no counterexample, worst case $\le 10^{-11}$.**
+
+**Excursions.** The two branches meet only at the free state $0$, so the
+stationary weights of each branch are those of the branch chain alone, rescaled
+by $\pi_0$. Read every quantity per binding event, that is, per excursion from
+$0$. The binding rate $k_0=\sum_j k_{0j}$ is the same in both branches. Per
+excursion every branch makes at least two transitions (bind, leave). Hence
+
+$$\text{traffic}\ \ge\ 4k_0 .\tag{C1}$$
+
+The wrong branch is the right branch with every rate into $0$ multiplied by $F$,
+that is, with every *discard* rate scaled by $y=F$. Write $y$ for a common factor
+on all rates into $0$, and $t=\ln y$.
+
+**Lemma 1 (product inequality).** Take any finite Markov chain with transient
+states $S$. Its absorbing states are a discard ("kill"), targets, and states
+that are neither (neutral). The chain may have any routing, cycles and
+revisits. Let $h$ be the probability, from a given start, of absorption in a
+target. Let $a_i=-\partial\ln h/\partial\ln d_i$ be its elasticity with respect
+to the kill rate $d_i$ of state $i$. Then
+
+$$h\ \le\ \prod_{i\in S}(1-a_i).$$
+
+*Proof.* By induction on the number of states with $d_i>0$. If there are none,
+$h\le1$ and every $a_i=0$. Otherwise, take a start $x$ with $d_x>0$. Let $p$ be
+its probability of not being killed on one visit. Make $x$ absorbing, and let
+$E$ and $\Lambda$ be the probabilities of then reaching a target or returning to
+$x$, starting from the routing out of $x$. Then
+
+$$h=\frac{pE}{1-p\Lambda},\qquad a_x=\frac{1-p}{1-p\Lambda},\qquad h=(1-a_x)\,\frac{E}{1-\Lambda}.$$
+
+$E/(1-\Lambda)$ is the hitting probability of the same chain with $d_x=0$. That
+chain has one fewer killing state, so by hypothesis
+$E/(1-\Lambda)\le\prod_{i\ne x}(1-e_i)$, where its elasticities are
+$e_i=-\partial_iE/E-\partial_i\Lambda/(1-\Lambda)$. In the original
+chain $a_i=-\partial_iE/E-p\,\partial_i\Lambda/(1-p\Lambda)$. Since
+$\partial_i\Lambda\le0$ and $p/(1-p\Lambda)\le1/(1-\Lambda)$, we get
+$a_i\le e_i$, and the claim follows. A start distribution $w$ reduces to single
+starts. With $\lambda_j=w_jh_j/h$, concavity of $\ln(1-\cdot)$ gives
+$\prod_i(1-a_i)\ge\prod_jh_j^{\lambda_j}$, and $\sum_j\lambda_j\ln(h_j/h)=
+\mathrm{KL}(\lambda\Vert w)\ge0$. $\square$
+
+The series design attains Lemma 1 with equality. So does any single checkpoint
+revisited geometrically. A non-Markov revisit pattern can violate it (two
+deterministic visits give $z^2>2z-1$), so the Markov property is essential.
+
+**Lemma 2 (differential inequality).** Scale every kill rate by $y$, and let $n$
+be the number of transient states. With $\kappa=-d\ln h/dt=\sum_ia_i$, Lemma 1
+and AM-GM give
+
+$$\kappa\ \le\ n\bigl(1-h^{1/n}\bigr).$$
+
+**Theorem 1 (quantitative Hopfield bound; every $m$, every design).** Let $\zeta$
+be the probability that a binding event in the right branch ends by release
+from $m$. Let $b$ be the probability that it is discarded after reaching $m$,
+conditional on reaching it. Then
+
+$$\boxed{\;\varepsilon F^m\ \ge\ \bigl(1-c\,\zeta^{1/(m-1)}\bigr)^{-(m-1)}\,e^{\,c\,b},\qquad c=1-\tfrac1F.\;}$$
+
+*Proof.* The occupancy of $m$ is the release flux over the release rate, so
+$\varepsilon=\zeta(F)/(F\zeta(1))$, where $\zeta(y)$ is computed with all rates
+into $0$ scaled by $y$. Then
+$\ln(\varepsilon F^m)=\int_0^{\ln F}\bigl[(m-1)+d\ln\zeta/dt\bigr]dt$. Treat
+release as a target, so that $m$ is a transient state that does not kill. Then
+$d\ln\zeta/dt=-\sum_{i<m}a_i+b(t)$, where $b(t)$, the elasticity with respect
+to the release rate, equals the probability of being discarded after reaching
+$m$. By Lemma 2 with $n=m-1$, the integrand is at least
+$(m-1)\zeta_t^{1/(m-1)}+b(t)$.
+
+For the first term, $u=\zeta_t^{1/(m-1)}$ obeys $(\ln u)'\ge-(1-u)$. So the
+odds $u/(1-u)$ fall no faster than $e^{-t}$, which is the logistic comparison.
+Integrated, this gives $(m-1)\ln[1/(1-cu_0)]$.
+
+For the second term, raising $y$ raises the odds of release per visit to $m$
+at most linearly, and can only lower the chance of returning. Hence
+$b(t)\ge e^{-t}b(0)$, and $\int_0^{\ln F}b\,dt\ge c\,b$. $\square$
+
+Equality holds for the series design with equal ratios. There $b=0$, every
+step of the chain of inequalities is tight, and equal ratios stay equal under
+the scaling. This is checked to $3\times10^{-15}$.
+
+**Theorem 2 (converse for the released current; every $m$, every $\varepsilon$).**
+Let $J_{\rm rel}=k_0\zeta$ be the rate at which right product is released. By
+(C1) and Theorem 1,
+
+$$\frac{J_{\rm rel}}{A}\ \le\ \frac14\,G(R),\qquad
+G(R)=\Bigl[\frac{1-R^{-1/(m-1)}}{1-1/F}\Bigr]^{m-1},\quad R=\varepsilon F^m .$$
+
+Near the limit,
+$G(1+\delta)=[\delta/((m-1)(1-1/F))]^{m-1}(1+O(\delta))$. This is the law, now as
+an upper bound. Together with the series design it gives
+$J_{\max}(\delta)=J_{\rm law}(\delta)\,(1+O(\delta))$. The bound is exact at every
+$R$, not only asymptotically.
+
+**The productive-edge current.** The code's $J$ is the net flux on $m-1\to m$.
+Flux balance at $m$ gives
+
+$$J=J_{\rm rel}-k_{0m}\pi_0+\sum_{k\le m-2}\mathrm{net}(m\to k).$$
+
+At $m=2$ the sum is empty, so $J\le J_{\rm rel}$, and the converse holds for
+$J$ exactly: $J\le (A/4)(1-1/R)/(1-1/F)$. **Section 5 is now a theorem, not a
+reading of the tree sums.**
+
+At $m\ge3$, count net crossings per excursion. A crossing either is the first
+entry into $m$, or ends a lap $m\to k\to\dots\to m-1\to m$ with
+$k\le m-2$. Every death after $m$ costs a kill at some $k$, and a lap passes $k$
+unkilled. With $s_k$ the per-visit discard probability of state $k$,
+
+$$\frac{J}{k_0}\ \le\ \zeta+D\Bigl(1+\max_{k\le m-2}\frac{1-s_k}{s_k}\Bigr),\qquad
+D=\zeta\frac{b}{1-b},\qquad b\le\frac{\ln R}{c}\ \text{(Theorem 1)} .$$
+
+So $J\le (A/4)\,G(R)\,[1+O(\delta)]$ uniformly over every family of designs
+whose intermediate states keep $s_k\ge s_{\min}>0$. **What remains open** is a
+design in which some intermediate state rejects with vanishing per-visit
+probability yet bounces with $m$ often enough to look like a strong
+checkpoint. Such a cluster acts as one checkpoint, not two, so it should be far
+from the limit, but this is not proven. At the numerical optimum laps carry
+$J/J_{\rm rel}-1<10^{-5}$ ($m=3$, $\delta=0.1$).
+
+**What the theorem says.** Under a fixed activity budget, each binding event
+costs at least four transitions. A binding event releases right product with
+probability at most $G(R)$, and this is a purely kinetic statement: it holds
+for every rate set and every topology on $m+1$ states. The error ratio fixes
+how much of that probability the machine may keep, and the series design keeps
+all of it.
 
 ### Stage shedding
 

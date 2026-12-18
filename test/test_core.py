@@ -230,3 +230,28 @@ def test_series_law_all_m():
     from hopfield.series import j_series_opt, j_law
     for m in (2, 3, 4, 5):
         assert abs(j_series_opt(m, 50.0, 1e-4) / j_law(m, 50.0, 1e-4) - 1) < 1e-3
+
+
+def test_product_inequality_and_quantitative_hopfield():
+    """Lemma 1 and Theorem 1 of THEORY.md section 10 on random designs, and
+    equality for the series design with equal ratios."""
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location(
+        "converse", os.path.join(os.path.dirname(__file__), "..", "checks", "converse.py"))
+    cv = importlib.util.module_from_spec(spec); spec.loader.exec_module(cv)
+    rng = np.random.default_rng(7)
+    for n in (2, 3, 4):
+        for _ in range(200):
+            h, a = cv.hit_and_elasticities(*cv.chain(rng.normal(0, 2, n * (n - 1) + 3 * n), n, 1.0))
+            assert h <= np.prod(1 - a) * (1 + 1e-9)
+    for m in (2, 3, 4):
+        for F in (20.0, 1000.0):
+            c = 1 - 1 / F
+            for _ in range(100):
+                o = cv.observables(cv.template(rng.normal(0, 2, (m + 1) * m), m), m, F)
+                lhs = np.log(o["R"])
+                rhs = -(m - 1) * np.log(1 - c * o["zeta"] ** (1 / (m - 1))) + c * o["b"]
+                assert lhs >= rhs - 1e-9
+                assert o["Jrel"] / o["traffic"] <= cv.G(o["R"], m, F) / 4 * (1 + 1e-9)
+    for m in (2, 3, 5):
+        assert abs(cv.series_equality(m, 50.0, 30.0)) < 1e-12
