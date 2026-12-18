@@ -154,7 +154,7 @@ data section with this: an existing measurement, across many codons, of the law.
 **Audits.** `checks/converse.py`, `checks/stalling.py`: adversarial searches
 (Nelder–Mead, many starts) find no counterexample; worst cases at rounding level
 ($3\times10^{-13}$; stalling equivalence $10^{-14}$; heterogeneous-$F$ bounds
-$\le +9\times10^{-16}$). 35 tests pass.
+$\le +9\times10^{-16}$). 36 tests pass.
 
 **Measured, not proven (Supplementary).** Stage shedding: above $R^*\approx7.1,
 7.9,8.4$ ($m=3$; $F=20,50,\ge200$) and $15.0,17.2$ ($m=4$) the optimum leaves the
@@ -433,7 +433,7 @@ SI: full proofs (THEORY.md §10–11), audits, stage shedding, $J_c$.
 - `checks/t7.py`, `checks/polymerases.py`, `checks/ribosome.py`,
   `checks/discard_machines.py` — data analyses; outputs `data/dec2026/*.json`.
 - `checks/exponent_law.py` — law vs numerics (`data/dec2026/exponent_law.json`).
-- `test/test_core.py` — 35 tests (`source env.sh && python -m pytest -q test`).
+- `test/test_core.py` — 36 tests (`source env.sh && python -m pytest -q test`).
 
 ---
 

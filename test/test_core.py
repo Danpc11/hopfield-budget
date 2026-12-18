@@ -325,3 +325,21 @@ def test_stalling_equals_discard_with_F_times_S():
     loss = 1 - (1 / (1 + 0.023 / 400)) ** 3
     assert t7.max_gain(1348, loss, 3) < 1.3
     assert t7.max_gain(126 * 1.6e4, loss, 3) > 1e4
+
+
+def test_efficiency_plane_law():
+    """G = 1 + (F S - 1) l exactly per checkpoint (THEORY.md section 12), and the
+    Ehrenberg form A = (1 + d a)/(1 + a) is the same law with d = F S."""
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location(
+        "eff", os.path.join(os.path.dirname(__file__), "..", "checks", "efficiency_law.py"))
+    eff = importlib.util.module_from_spec(spec); spec.loader.exec_module(eff)
+    rng = np.random.default_rng(7)
+    for _ in range(2000):
+        kd_r, kd_w, kf_r, kf_w = np.exp(rng.uniform(-6, 6, 4))
+        loss, G, F, S = eff.checkpoint(kd_r, kd_w, kf_r, kf_w)
+        assert abs(G / (1 + (F * S - 1) * loss) - 1) < 1e-9
+        a = kd_r / kf_r; d = F * S
+        assert abs(G / ((1 + d * a) / (1 + a)) - 1) < 1e-9
+    loss, G, F, S = eff.checkpoint(0.50, 47.0, 25.0, 1.2)      # Zaher & Green 2010
+    assert abs(G - 39.38) < 0.01
