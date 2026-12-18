@@ -408,11 +408,12 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | Product inequality $h\le\prod(1-a_i)$ (Lemma 1) | proven | induction on killing states; adversarial audit, worst $3\times10^{-15}$ |
 | $\varepsilon F^m\ge(1-c\zeta^{1/(m-1)})^{-(m-1)}e^{cb}$ (Theorem 1) | proven, all $m$ | equality for the series design |
 | Converse for released current, $J_{\rm rel}\le\tfrac A4G(R)$ | proven, all $m$, all $R$ | Theorem 2 |
-| Converse for productive-edge $J$ | proven $m=2$; $m\ge3$ up to laps | laps $<10^{-5}$ of $J$ at the optimum |
+| $\varepsilon F^m\ge(1-c\,h^{1/(m-1)})^{-(m-1)}$, $h=P(\text{reach }m)$ (Theorem 3) | proven, all $m$, all $R$ | exact hazard identity |
+| Last checkpoint: $\theta/s\le F(R-1)/(F-R)$ (Theorem 4) | proven | |
+| Converse for productive-edge $J$ (Theorem 5) | proven, all $m$ | $J\le\tfrac A4G(R)[1+O(\delta^2)]$ |
 | Stage shedding above $R^*=\varepsilon F^m$ | measured | $R^*\approx7.1,7.9,8.4$ ($m=3$; $F=20,50,\ge200$); $15.0,17.2$ ($m=4$) |
 | Mandatory chain: $J_c$ falls with $m$ | derived + measured | 0.1748, 0.1402, 0.1190, 0.1041, 0.0928 ($m=2..6$, $F=20$) |
 | Sweep verdict (coarse 9,792 + refine 6,384 points) | measured | A1, A2, S2, S3 pass; S0, S1, S4, S5 fail; `data/dec2026/verdict_sweep.txt` |
-| Laps with vanishing per-visit rejection, $m\ge3$ | **open** | the one remaining case |
 | $J_c=A/2(m+1)$, ratio $0.75$ | **retracted** | used $L(0)$, not $\min_r L(r)$ |
 
 ### The three open items, settled (December 2026)
@@ -518,9 +519,8 @@ therefore replaced by the approach law and stage shedding of section 10.
 ## 10. The approach law
 
 **Status: achievability derived for every $m$ (an explicit design attains the
-law, exactly). Converse proven for every $m$ for the released current, and for
-the productive-edge current at $m=2$; at $m\ge3$ the productive-edge current is
-proven up to internal laps (see "The converse, proven").**
+law, exactly). The converse, that nothing beats that design, is proven for
+every $m$ (see "The converse, proven").**
 
 $$\boxed{\;\varepsilon_{\min}(J_0)=F^{-m}\Bigl[1+(m-1)\bigl(1-\tfrac1F\bigr)\Bigl(\frac{4J_0}{A}\Bigr)^{1/(m-1)}+\dots\Bigr]\;}$$
 
@@ -605,11 +605,11 @@ The proof follows.
 
 ### The converse, proven
 
-**Status: proven for the released current at every $m$ and every error, and for
-the productive-edge current at $m=2$. At $m\ge3$ the productive-edge current is
-proven up to internal laps, with the one remaining condition stated below.
-Every statement is audited adversarially by `checks/converse.py`
-(`data/dec2026/converse.json`): no counterexample, worst case $\le 10^{-11}$.**
+**Status: proven for every $m$, for the released current (exact at every error)
+and for the productive-edge current the code optimises (up to a factor
+$1+O(\delta^2)$). Every statement is audited adversarially by `checks/converse.py`
+(`data/dec2026/converse.json`) and by two tests, one of them on near-limit
+designs: no counterexample; the worst cases are at rounding level ($3\times10^{-13}$).**
 
 **Excursions.** The two branches meet only at the free state $0$, so the
 stationary weights of each branch are those of the branch chain alone, rescaled
@@ -710,30 +710,87 @@ $$J=J_{\rm rel}-k_{0m}\pi_0+\sum_{k\le m-2}\mathrm{net}(m\to k).$$
 
 At $m=2$ the sum is empty, so $J\le J_{\rm rel}$, and the converse holds for
 $J$ exactly: $J\le (A/4)(1-1/R)/(1-1/F)$. **Section 5 is now a theorem, not a
-reading of the tree sums.**
+reading of the tree sums.** At $m\ge3$ the sum carries laps
+$m\to k\to\dots\to m-1\to m$ and deaths after $m$. The rest of this section
+bounds both.
 
-At $m\ge3$, count net crossings per excursion. A crossing either is the first
-entry into $m$, or ends a lap $m\to k\to\dots\to m-1\to m$ with
-$k\le m-2$. Every death after $m$ costs a kill at some $k$, and a lap passes $k$
-unkilled. With $s_k$ the per-visit discard probability of state $k$,
+**An exact identity.** Let $Q$ be the right-branch excursion conditioned on
+ending by release. Let $H$ be the expected *hazard* it accumulates, that is,
+the sum over its visits of the probability of jumping to $0$ from the state
+visited (discard at $i<m$, release at $m$). The kill elasticities of $\zeta$
+are $s_i\,\mathbb E^Q N_i$, and its release elasticity is
+$1-\sigma\,\mathbb E^QN_m$. Hence
 
-$$\frac{J}{k_0}\ \le\ \zeta+D\Bigl(1+\max_{k\le m-2}\frac{1-s_k}{s_k}\Bigr),\qquad
-D=\zeta\frac{b}{1-b},\qquad b\le\frac{\ln R}{c}\ \text{(Theorem 1)} .$$
+$$\ln(\varepsilon F^m)=\int_0^{\ln F}\bigl(m-H(t)\bigr)\,dt .$$
 
-So $J\le (A/4)\,G(R)\,[1+O(\delta)]$ uniformly over every family of designs
-whose intermediate states keep $s_k\ge s_{\min}>0$. **What remains open** is a
-design in which some intermediate state rejects with vanishing per-visit
-probability yet bounces with $m$ often enough to look like a strong
-checkpoint. Such a cluster acts as one checkpoint, not two, so it should be far
-from the limit, but this is not proven. At the numerical optimum laps carry
-$J/J_{\rm rel}-1<10^{-5}$ ($m=3$, $\delta=0.1$).
+Split $Q$ at its visits to $m$:
 
-**What the theorem says.** Under a fixed activity budget, each binding event
-costs at least four transitions. A binding event releases right product with
-probability at most $G(R)$, and this is a purely kinetic statement: it holds
-for every rate set and every topology on $m+1$ states. The error ratio fixes
-how much of that probability the machine may keep, and the series design keeps
-all of it.
+- *Entry*, from binding to the first visit of $m$. Its law is the walk
+  conditioned to reach $m$. Its hazard is $\sum_ia_i^h$, where $a_i^h$ are the
+  elasticities of $h=P(\text{reach }m)$.
+- *Return excursions*, which leave $m$ and come back. Under $Q$ these are
+  geometric in number, with mean $x\lambda/(1-x\lambda)$. Here $x$ is the
+  probability of leaving $m$ without release and $\lambda$ the probability of
+  returning. Lemma 1 bounds the hazard of one return excursion by $-\ln\lambda$.
+- *The visits to $m$*, with total hazard $\sigma\,\mathbb E^QN_m=1-b$.
+
+Since $b=x(1-\lambda)/(1-x\lambda)$ and $\lambda(-\ln\lambda)\le1-\lambda$, the
+return excursions add at most $b$. So $H\le\sum_ia_i^h+1$, and
+
+$$m-H(t)\ \ge\ (m-1)-\sum_{i<m}a_i^h(t).\tag{C2}$$
+
+**Theorem 3 (in terms of $h$; every $m$, every design, every error).** Let $h$
+be the probability that a binding event reaches $m$. Then
+
+$$\varepsilon F^m\ \ge\ \bigl(1-c\,h^{1/(m-1)}\bigr)^{-(m-1)} .$$
+
+*Proof.* Apply Lemma 2 to the hitting problem in (C2). This gives
+$m-H\ge(m-1)h_t^{1/(m-1)}$, and the same comparison as in Theorem 1 finishes
+the proof. $\square$ Since $\zeta\le h$, this is stronger than the first factor
+of Theorem 1.
+
+**Theorem 4 (the last checkpoint is forced to be strong).** Let $s$ and
+$\theta$ be the per-visit probabilities that state $m-1$ discards or crosses to
+$m$. Then, for $R<F$,
+
+$$\frac{\theta}{s}\ \le\ \frac{F(R-1)}{F-R} .$$
+
+*Proof.* Each $a_i^h\le1$, so (C2) gives $m-H\ge1-a^h_{m-1}$. Moreover
+$a^h_{m-1}\le P_{m-1}(\text{discarded at }m-1\text{ before reaching }m)\le
+s/(s+\theta)$. Under the scaling, $s/\theta$ grows as $e^t$. So
+$\ln R\ge\int_0^{\ln F}dt/(1+e^t s/\theta)=\ln[F(1+s/\theta)/(1+Fs/\theta)]$.
+Solve for $\theta/s$. $\square$
+
+Near the limit $\theta/s\le\delta/c+O(\delta^2)$: at the last checkpoint every
+crossing competes with about $c/\delta$ discards, whatever the topology.
+
+**Theorem 5 (converse for the productive-edge current; every $m$).** For
+$1\le R<F$,
+
+$$\frac{J}{A}\ \le\ \frac14\,G(R)\Bigl[1+\frac{\ln R}{c}\,\frac{F(R-1)}{F-R}\Bigr] .$$
+
+*Proof.* Per excursion, the net number of crossings $m-1\to m$ is at most one
+crossing before $m$ is first reached, plus the crossings afterwards. Every
+crossing after the first visit to $m$ starts from a visit to $m-1$. At such a
+visit the discard and the crossing compete with probabilities $s$ and $\theta$.
+At most one discard happens, and only if the walk dies after reaching $m$,
+which has probability $hb$. Hence
+$J/k_0\le h\,(1+b\,\theta/s)$. Use (C1), Theorem 3 ($h\le G(R)$), Theorem 1
+($b\le\ln R/c$) and Theorem 4. $\square$
+
+The correction is $1+\delta^2/c^2+O(\delta^3)$, so
+$J_{\max}(\delta)=J_{\rm law}(\delta)\,(1+O(\delta))$ for the current the code
+optimises, for every $m$. **The converse is complete.** Laps
+($m\to k\to\dots\to m-1\to m$) needed no separate lemma. Each lap ends in a
+crossing from $m-1$, and near the limit each crossing there is outnumbered by
+discards. A cluster of states that "bounce" with $m$ cannot make the last
+checkpoint look strong without also making it strong per visit.
+
+**What the theorems say.** Under a fixed activity budget, each binding event
+costs at least four transitions, and it reaches $m$ with probability at most
+$G(R)$. These are purely kinetic statements: they hold for every rate set on
+$m+1$ states, cycles included. The error ratio fixes how much of that
+probability the machine may keep, and the series design keeps all of it.
 
 ### Stage shedding
 

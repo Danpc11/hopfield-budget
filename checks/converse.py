@@ -8,6 +8,9 @@ chains and on the complete template with arbitrary rates.
   (P)   product inequality      h <= prod_i (1 - a_i),  a_i = -dlog h / dlog y_i
   (T1)  quantitative Hopfield   eps F^m >= (1 - c zeta^(1/(m-1)))^-(m-1) * exp(c b)
   (T2)  converse, released J    J_rel / traffic <= G(R) / 4
+  (T3)  in terms of h           eps F^m >= (1 - c h^(1/(m-1)))^-(m-1), h = P(reach m)
+  (T4)  last checkpoint         theta/s at m-1 <= F (R-1)/(F-R)   (R < F)
+  (T5)  converse, net J         J / traffic <= G(R)/4 [1 + (ln R / c) F (R-1)/(F-R)]
   (EQ)  the series design with equal ratios attains (P), (T1) with equality
 
 A positive "worst" means a counterexample. Output: data/dec2026/converse.json.
@@ -96,7 +99,10 @@ def observables(K, m, F):
     Jrel = nR[m] * K[m, 0]
     J = nR[m - 1] * K[m - 1, m] - nR[m] * K[m, m - 1]
     traffic = (nR * K.sum(1)).sum() + (nW * KW.sum(1)).sum()
-    return dict(R=R, zeta=zeta, h=h, b=b, Jrel=Jrel, J=J, traffic=traffic, k0=k0)
+    q = K[m - 1].sum()
+    s_last, th_last = K[m - 1, 0] / q, K[m - 1, m] / q    # per-visit discard, crossing
+    return dict(R=R, zeta=zeta, h=h, b=b, Jrel=Jrel, J=J, traffic=traffic, k0=k0,
+                s_last=s_last, th_last=th_last)
 
 
 def G(R, m, F):
@@ -115,6 +121,19 @@ def worst_template(m, F, which, starts, seed):
         if which == "T1":
             rhs = -(m - 1) * np.log(1 - c * o["zeta"] ** (1 / (m - 1))) + c * o["b"]
             return rhs - np.log(o["R"])
+        if which == "T3":            # quantitative Hopfield in terms of h
+            return -(m - 1) * np.log(1 - c * o["h"] ** (1 / (m - 1))) - np.log(o["R"])
+        if which == "T4":            # crossing odds at the last checkpoint
+            if o["R"] >= F / 2:          # steer into the region where it applies
+                return -50 - np.log(o["R"] / (F / 2))
+            return np.log(o["th_last"] / o["s_last"]) \
+                - np.log(F * (o["R"] - 1) / (F - o["R"]) + 1e-300)
+        if which == "T5":            # converse for the productive-edge current
+            if o["R"] >= F / 2:
+                return -50 - np.log(o["R"] / (F / 2))
+            R = max(o["R"], 1 + 1e-15)
+            corr = 1 + np.log(R) / c * F * (R - 1) / (F - R)
+            return np.log(max(o["J"], 1e-300) / o["traffic"]) - np.log(G(R, m, F) / 4 * corr)
         if which == "T2":
             return np.log(max(o["Jrel"], 1e-300) / o["traffic"]) \
                 - np.log(G(max(o["R"], 1 + 1e-15), m, F) / 4)
@@ -138,7 +157,7 @@ def series_equality(m, F, r):
 
 def main():
     starts = int(os.environ.get("STARTS", "8"))
-    out = dict(P={}, T1={}, T2={}, EQ={})
+    out = dict(P={}, T1={}, T2={}, T3={}, T4={}, T5={}, EQ={})
     for n in (2, 3, 4, 5):
         for nu in (0.0, 1.0):
             w = worst_P(n, nu, starts, seed=n)
@@ -146,7 +165,7 @@ def main():
             print(f"(P)  n={n} neutral={int(nu)}  worst log(h/prod) = {w:+.2e}", flush=True)
     for m in (2, 3, 4):
         for F in (20.0, 1000.0):
-            for which in ("T1", "T2"):
+            for which in ("T1", "T2", "T3", "T4", "T5"):
                 w = worst_template(m, F, which, starts, seed=m)
                 out[which][f"m={m},F={F:g}"] = w
                 print(f"({which}) m={m} F={F:g}  worst = {w:+.2e}", flush=True)

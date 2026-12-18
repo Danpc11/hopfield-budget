@@ -253,5 +253,39 @@ def test_product_inequality_and_quantitative_hopfield():
                 rhs = -(m - 1) * np.log(1 - c * o["zeta"] ** (1 / (m - 1))) + c * o["b"]
                 assert lhs >= rhs - 1e-9
                 assert o["Jrel"] / o["traffic"] <= cv.G(o["R"], m, F) / 4 * (1 + 1e-9)
+                assert lhs >= -(m - 1) * np.log(1 - c * o["h"] ** (1 / (m - 1))) - 1e-9
+                R = o["R"]
+                if R < F:
+                    corr = 1 + np.log(R) / c * F * (R - 1) / (F - R)
+                    assert o["th_last"] / o["s_last"] <= F * (R - 1) / (F - R) * (1 + 1e-9)
+                    assert o["J"] / o["traffic"] <= cv.G(R, m, F) / 4 * corr * (1 + 1e-9)
     for m in (2, 3, 5):
         assert abs(cv.series_equality(m, 50.0, 30.0)) < 1e-12
+
+
+def test_converse_near_the_limit():
+    """Theorems 3-5 on perturbed near-limit designs (R < F), where Theorem 4 and
+    Theorem 5 bite."""
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location(
+        "converse", os.path.join(os.path.dirname(__file__), "..", "checks", "converse.py"))
+    cv = importlib.util.module_from_spec(spec); spec.loader.exec_module(cv)
+    rng = np.random.default_rng(3)
+    hits = 0
+    for m in (3, 4):
+        F = 20.0; c = 1 - 1 / F
+        idx = [(i, j) for i in range(m + 1) for j in range(m + 1) if i != j]
+        for _ in range(300):
+            base = np.array([(4.0 if (j == 0 and 0 < i < m) else
+                              3.0 if (j == i + 1 or (i == m and j == 0)) else -6.0)
+                             for i, j in idx])
+            lr = base + rng.normal(0, 1.5, len(idx))
+            o = cv.observables(cv.template(np.arctanh(np.clip(lr / cv.BOX, -0.999, 0.999)), m), m, F)
+            R = o["R"]
+            assert np.log(R) >= -(m - 1) * np.log(1 - c * o["h"] ** (1 / (m - 1))) - 1e-9
+            if R < F:
+                hits += 1
+                corr = 1 + np.log(R) / c * F * (R - 1) / (F - R)
+                assert o["th_last"] / o["s_last"] <= F * (R - 1) / (F - R) * (1 + 1e-9)
+                assert o["J"] / o["traffic"] <= cv.G(R, m, F) / 4 * corr * (1 + 1e-9)
+    assert hits > 100

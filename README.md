@@ -190,9 +190,9 @@ The three items left open at $m=3$ are closed; details and tables in
   $\zeta$ the release probability per binding and $b$ the discard probability
   after reaching $m$. With four transitions per binding this bounds the
   released current by $\tfrac A4[(1-R^{-1/(m-1)})/(1-1/F)]^{m-1}$, which is the
-  law. Proven for every $m$ for the released current and for the
-  productive-edge current at $m=2$; at $m\ge3$ the productive-edge current is
-  proven up to internal laps (THEORY.md, "The converse, proven";
+  law. The productive-edge current obeys the same bound up to
+  $1+O(\delta^2)$, because near the limit the last checkpoint discards about
+  $c/\delta$ times per crossing. Proven for every $m$ (THEORY.md, "The converse, proven";
   audit in `checks/converse.py`).
 - **Stage shedding.** Above an error ratio $R^*\approx8.5$ ($m=3$, large $F$)
   the optimum leaves the chain. With the chain imposed, $J_c$ falls with $m$
