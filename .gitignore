@@ -25,7 +25,8 @@ env/
 *.swp
 *~
 
-# LaTeX build products: regenerate with `make -C manuscript`
+# Figures and LaTeX build products: regenerate with `make -C manuscript`
+manuscript/*.png
 manuscript/*.pdf
 manuscript/*.aux
 manuscript/*.log

@@ -29,6 +29,16 @@ The version submitted to Physical Review Letters.
   and the traffic does not.
 - Filled in the authors and the version in `CITATION.cff`, which still held
   placeholders.
+- The sixteen checkpoints of Table S1 are now in the repository, under
+  `data/manuscript/`, together with the optimisation, the cycle-rank scan and
+  the engineered-enzyme data behind the figures. `checks/polymerases.py` held
+  a different set: nine entries, two of them RB69, without the Klenow rows or
+  three of the four Pol gamma rows. The paper's table has no RB69.
+- Added `manuscript/figures.py`, which draws all four figures from those
+  files. The figures are no longer tracked; `make -C manuscript figures`
+  regenerates them. It reproduces the published regression exactly: slope
+  -4.94 decades, r = -0.763, n = 16, leave-one-enzyme-out -5.29 to -3.71.
+- Added matplotlib and pandas to `requirements.txt`, which the figures need.
 - Added the manuscript sources under `manuscript/`.
 - Removed `docs/CLAUDE_CHAT_BUNDLE.md` and `docs/MANUSCRIPT_BRIEF.md`, which
   were scaffolding for drafting the paper and are superseded by it.
