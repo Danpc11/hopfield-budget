@@ -24,3 +24,12 @@ env/
 .DS_Store
 *.swp
 *~
+
+# LaTeX build products: regenerate with `make -C manuscript`
+manuscript/*.pdf
+manuscript/*.aux
+manuscript/*.log
+manuscript/*.out
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.synctex.gz

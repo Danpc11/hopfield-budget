@@ -1,6 +1,6 @@
 # The Hopfield barrier under a finite kinetic budget
 
-> **Writing the paper?** Start with [docs/MANUSCRIPT_BRIEF.md](docs/MANUSCRIPT_BRIEF.md): the complete brief (results, data, figures, positioning, open items), and [docs/estado_del_arte.md](docs/estado_del_arte.md) for the literature.
+> **The paper.** Sources in [manuscript/](manuscript/); build the PDFs with `make -C manuscript`. Literature positioning is in [docs/estado_del_arte.md](docs/estado_del_arte.md).
 
 Certified convex optimisation for the dissipation-function design problem in
 proofreading networks, together with a closed-form saturation law and its check.
