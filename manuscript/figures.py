@@ -145,7 +145,7 @@ def figure1():
     axd.scatter(*zip(*full), s=28, color=BLU, zorder=3, label="all discriminate")
     axd.scatter(*zip(*dead), s=30, marker="D", facecolor="none", edgecolor=VER, lw=1.1,
                 zorder=4, label="some do not")
-    par = json.load(open(os.path.join(HERE, "topology_exponents.json")))
+    par = json.load(open(os.path.join(DATA, "topology_exponents.json")))
     pp = [(v["series_depth"], v["fitted_exponent"]) for k, v in par.items()
           if k.startswith(("fork", "diamond"))]
     axd.scatter(*zip(*pp), s=46, marker="s", facecolor="none", edgecolor=GRN, lw=1.1,
@@ -258,7 +258,7 @@ def figure3():
     b3.plot(xs, sl * xs + ic, color=GY, lw=1.1, zorder=2)
     for cls, g in d16.groupby("cls"):
         b3.scatter(g.stall_share, np.log10(g.loss), s=22, color=CLS[cls], zorder=3)
-    st = json.load(open(os.path.join(HERE, "fig3b_stats.json")))
+    st = json.load(open(os.path.join(DATA, "fig3b_stats.json")))
     b3.text(1.0, 1.0, "$%.2f$ decades\n$r=%.2f$, $n=%d$\n$P=%s$" % (sl, r, len(x), ("%.0e" % st["all"]["p"]).replace("e-0", r"\times10^{-") + "}"),
             transform=b3.transAxes, ha="right", va="top", fontsize=TINY, color=INK)
     b3.set_ylim(-5.15, -0.35)

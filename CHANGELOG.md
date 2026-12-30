@@ -11,13 +11,13 @@ repository.
   discriminating discards on different routes behaves as one checkpoint, and a
   diamond with three, two in series, as two. `data/manuscript/cycle_rank.json`
   is replaced by `depth_exponents.json`.
-- Added `manuscript/topology_exponents.py`, which optimises the fork and the
+- Added `checks/topology_exponents.py`, which optimises the fork and the
   diamond against chains under one protocol, so Table S2 compares like with
   like.
-- Added `manuscript/activity_vs_affinity.py`, the comparison with the energetic
+- Added `checks/activity_vs_affinity.py`, the comparison with the energetic
   bound: affinity buys distance to the Hopfield floor exponentially and
   activity buys it as a power.
-- Added `manuscript/fig3_stats.py`: the P values of Fig. 3b, the reassignment
+- Added `checks/fig3_stats.py`: the P values of Fig. 3b, the reassignment
   null that permutes the wrong-branch rates while every loss stays in place,
   and the discard-only comparison of Table S3.
 - Removed six of the earlier twenty-two checkpoints. They were scenarios, not
