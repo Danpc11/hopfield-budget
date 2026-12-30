@@ -23,8 +23,9 @@ from matplotlib.gridspec import GridSpec
 from matplotlib.patches import Circle, FancyArrowPatch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "..", "data", "manuscript")
-sys.path.insert(0, os.path.join(HERE, "..", "checks"))
+REPO = os.environ.get("HOPFIELD_REPO", os.path.join(HERE, ".."))
+DATA = os.path.join(REPO, "data", "manuscript")
+sys.path.insert(0, os.path.join(REPO, "checks"))
 from stalling import eps_closed, flux_and_activity  # noqa: E402
 
 # Okabe-Ito, safe under the common colour vision deficiencies.
@@ -74,7 +75,7 @@ def save(fig, name):
 # --------------------------------------------------------------- Figure 1
 def figure1():
     e = pd.DataFrame(load("optimum_vs_law.json"))
-    cr = load("cycle_rank.json")
+    cr = load("depth_exponents.json")
 
     fig = plt.figure(figsize=(7.0, 2.45))
     gs = fig.add_gridspec(1, 4, wspace=0.56, left=0.048, right=0.995, top=0.88, bottom=0.21)
@@ -107,7 +108,7 @@ def figure1():
     axa.text(2.5, 1.22, "right", color=BLU, fontsize=TINY, ha="center")
     axa.text(2.5, -1.42, r"wrong: discard $\times F$, advance $\div S$",
              color=VER, fontsize=7.0, ha="center", va="bottom")
-    axa.set_title("A chain of $m$ checkpoints", loc="left", pad=3)
+    axa.set_title("A chain of $m$ steps", loc="left", pad=3)
 
     for m, mk in zip([2, 3, 4], ["o", "s", "^"]):
         for F, fill in [(20.0, True), (50.0, False)]:
@@ -138,17 +139,22 @@ def figure1():
                labelspacing=0.18)
     axc.set_title("The bound is attained", loc="left", pad=3)
 
-    full = [(v["kd"], v["exponent"]) for k, v in cr.items() if "dead" not in k]
-    dead = [(v["kd"], v["exponent"]) for k, v in cr.items() if "dead" in k]
+    full = [(v["nu"], v["exponent"]) for k, v in cr.items() if "not" not in k]
+    dead = [(v["nu"], v["exponent"]) for k, v in cr.items() if "not" in k]
     axd.plot([0.4, 5.6], [0.4, 5.6], color=GYL, lw=0.9, ls="--", zorder=1)
     axd.scatter(*zip(*full), s=28, color=BLU, zorder=3, label="all discriminate")
     axd.scatter(*zip(*dead), s=30, marker="D", facecolor="none", edgecolor=VER, lw=1.1,
                 zorder=4, label="some do not")
+    par = json.load(open(os.path.join(HERE, "topology_exponents.json")))
+    pp = [(v["series_depth"], v["fitted_exponent"]) for k, v in par.items()
+          if k.startswith(("fork", "diamond"))]
+    axd.scatter(*zip(*pp), s=46, marker="s", facecolor="none", edgecolor=GRN, lw=1.1,
+                zorder=5, label="parallel routes")
     axd.set_xticks([1, 2, 3, 4, 5]); axd.set_xlim(0.4, 5.6); axd.set_ylim(0.4, 5.6)
-    axd.set_xlabel("discriminating cycles $b_1$"); axd.set_ylabel("fitted exponent")
-    axd.legend(frameon=False, loc="lower right", handletextpad=0.2, borderpad=0.1,
+    axd.set_xlabel(r"checkpoints in series $\nu$"); axd.set_ylabel("fitted exponent")
+    axd.legend(frameon=False, loc="upper left", handletextpad=0.2, borderpad=0.1,
                labelspacing=0.18)
-    axd.set_title("The exponent counts cycles", loc="left", pad=3)
+    axd.set_title("The exponent counts depth", loc="left", pad=3)
 
     for ax, L in zip([axa, axb, axc, axd], "abcd"):
         panel_letter(ax, L, dx=-0.17 if ax is not axa else -0.05, dy=1.09)
@@ -227,9 +233,9 @@ def figure3():
            for g in sorted(set(d16.enzyme))]
     print("leave-one-enzyme-out slope: %.2f to %.2f" % (min(loo), max(loo)))
 
-    fig = plt.figure(figsize=(7.0, 2.3))
-    gs = fig.add_gridspec(1, 3, wspace=0.44, left=0.072, right=0.985, top=0.87, bottom=0.235)
-    a3, b3, c3 = [fig.add_subplot(gs[0, i]) for i in range(3)]
+    fig = plt.figure(figsize=(7.0, 2.25))
+    gs = fig.add_gridspec(1, 4, wspace=0.66, left=0.066, right=0.992, top=0.87, bottom=0.24)
+    a3, b3, d3, c3 = [fig.add_subplot(gs[0, i]) for i in range(4)]
 
     L = np.geomspace(1e-5, 1, 240)
     Fe = np.geomspace(10, 3e7, 240)
@@ -246,17 +252,40 @@ def figure3():
     a3.set_xlabel(r"loss $\ell$"); a3.set_ylabel(r"$F_{\mathrm{eff}}$")
     a3.legend(frameon=False, loc="lower left", handletextpad=0.1, borderpad=0.1,
               labelspacing=0.15, fontsize=6.9)
-    a3.set_title("The design plane, gain $G$", loc="left", pad=3)
+    a3.set_title("Design plane, gain $G$", loc="left", pad=3)
 
     xs = np.linspace(x.min() - 0.02, x.max() + 0.02, 50)
     b3.plot(xs, sl * xs + ic, color=GY, lw=1.1, zorder=2)
     for cls, g in d16.groupby("cls"):
         b3.scatter(g.stall_share, np.log10(g.loss), s=22, color=CLS[cls], zorder=3)
-    b3.text(0.97, 0.96, "$%.2f$ decades\n$r=%.2f$, $n=%d$" % (sl, r, len(x)),
+    st = json.load(open(os.path.join(HERE, "fig3b_stats.json")))
+    b3.text(1.0, 1.0, "$%.2f$ decades\n$r=%.2f$, $n=%d$\n$P=%s$" % (sl, r, len(x), ("%.0e" % st["all"]["p"]).replace("e-0", r"\times10^{-") + "}"),
             transform=b3.transAxes, ha="right", va="top", fontsize=TINY, color=INK)
+    b3.set_ylim(-5.15, -0.35)
     b3.set_xlabel(r"stall share of $\log F_{\mathrm{eff}}$")
     b3.set_ylabel(r"$\log_{10}$ loss")
-    b3.set_title("Stalling buys back the loss", loc="left", pad=3)
+    b3.set_title("Stalling buys back loss", loc="left", pad=3)
+
+    # Methods (panel c of the Letter, drawn third): for each checkpoint, the loss a discard-only
+    # checkpoint with the same F needs for the same gain, (G - 1)/(F - 1); none exists when G >= F.
+    cf = d16.copy()
+    cf["ld"] = np.where(cf.gain < cf.F, (cf.gain - 1) / (cf.F - 1), np.nan)
+    print("discard-only: unreachable %d of %d; needed loss %.3g to %.3g" %
+          (cf.ld.isna().sum(), len(cf), cf.ld.min(), cf.ld.max()))
+    d3.axhspan(1.0, 6.0, color=GYL, alpha=0.32, lw=0, zorder=0)
+    d3.plot([4e-6, 1], [4e-6, 1], color=GYL, lw=0.9, ls="--", zorder=1)
+    for cls, g in cf.groupby("cls"):
+        ok = g[g.ld.notna()]; no = g[g.ld.isna()]
+        d3.scatter(ok.loss, ok.ld, s=22, color=CLS[cls], zorder=3)
+        d3.scatter(no.loss, [2.4] * len(no), s=22, facecolor="none", edgecolor=CLS[cls],
+                   lw=1.0, zorder=3)
+    d3.text(0.5, 2e-5, "equal\nloss", fontsize=6.6, color=GY, va="bottom", ha="right")
+    d3.set_xscale("log"); d3.set_yscale("log")
+    d3.set_xlim(4e-6, 1); d3.set_ylim(4e-6, 6.0)
+    d3.set_xticks([1e-5, 1e-3, 1e-1]); d3.set_yticks([1e-5, 1e-3, 1e-1, 2.4])
+    d3.set_yticklabels(["$10^{-5}$", "$10^{-3}$", "$10^{-1}$", "none"]); d3.minorticks_off()
+    d3.set_xlabel(r"measured loss $\ell$"); d3.set_ylabel("loss by discard alone")
+    d3.set_title("Same gain without stalling", loc="left", pad=3)
 
     rows = [("T7", (117., 117.), (18., 60.), True),
             ("Klenow", (1.44, 1.44), (4., 7.), False),
@@ -271,14 +300,14 @@ def figure3():
             c3.annotate("", xy=(m1 * 2.0, i - h), xytext=(m1, i - h),
                         arrowprops=dict(arrowstyle="-|>", color=VER, lw=1.1, mutation_scale=7))
     c3.set_yticks(range(len(rows))); c3.set_yticklabels([q[0] for q in rows])
-    c3.set_xscale("log"); c3.set_xlim(0.9, 400); c3.set_ylim(-0.6, len(rows) - 0.3)
+    c3.set_xscale("log"); c3.set_xlim(0.9, 600); c3.set_ylim(-0.6, len(rows) - 0.3)
     c3.set_xlabel("proofreading gain $G$")
-    c3.text(0.03, 0.97, "predicted", transform=c3.transAxes, color=BLU, fontsize=TINY, va="top")
-    c3.text(0.03, 0.80, "measured", transform=c3.transAxes, color=VER, fontsize=TINY, va="top")
-    c3.set_title("Predicted against measured", loc="left", pad=3)
+    c3.text(0.99, 0.99, "predicted", transform=c3.transAxes, color=BLU, fontsize=TINY, va="top", ha="right")
+    c3.text(0.99, 0.88, "measured", transform=c3.transAxes, color=VER, fontsize=TINY, va="top", ha="right")
+    c3.set_title("Predicted and measured", loc="left", pad=3)
 
-    for ax, L_ in zip([a3, b3, c3], "abc"):
-        panel_letter(ax, L_, dx=-0.20, dy=1.10)
+    for ax, L_ in zip([a3, b3, d3, c3], "abcd"):
+        panel_letter(ax, L_, dx=-0.30, dy=1.10)
     save(fig, "prl_fig3.png")
 
 

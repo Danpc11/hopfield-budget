@@ -1,0 +1,163 @@
+\documentclass[aps,prl,twocolumn,superscriptaddress,nofootinbib,longbibliography]{revtex4-2}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+
+\begin{document}
+
+\title{Dynamical activity bounds the accuracy of kinetic proofreading}
+
+\author{Hugo Tovar}
+\affiliation{Instituto Nacional de Medicina Gen\'omica (INMEGEN), Mexico City, Mexico}
+\author{Genaro V\'azquez-Victorio}
+\affiliation{Universidad Nacional Aut\'onoma de M\'exico (UNAM), Mexico City, Mexico}
+\author{Alejandra Cervera}
+\affiliation{Instituto Nacional de Medicina Gen\'omica (INMEGEN), Mexico City, Mexico}
+\author{Daniel P\'erez Calixto}
+\email{dperez@inmegen.gob.mx}
+\affiliation{Instituto Nacional de Medicina Gen\'omica (INMEGEN), Mexico City, Mexico}
+
+\begin{abstract}
+Kinetic proofreading rejects wrong substrates far below the equilibrium limit, and its price has been read as free energy. We bound it instead by dynamical activity, the transitions a machine spends. At fixed activity the throughput available near the Hopfield floor follows a power law whose exponent is the number of discriminating checkpoints a route crosses in series. Stalling the wrong branch buys accuracy without spending transitions. Of sixteen measured checkpoints, eight reach a gain that no amount of discarding could buy.
+\end{abstract}
+
+\maketitle
+
+A copying enzyme that tells a right substrate from a wrong one by binding alone cannot beat the ratio $F$ of their dissociation rates. Hopfield and Ninio showed that a driven cycle which discards a bound intermediate before the product is committed squares that ratio, and a chain of $m$ discriminating steps, binding followed by $m-1$ such checkpoints, reaches a floor $\varepsilon = F^{-m}$ \cite{r1,r2,r3}. What the floor costs has been read as free energy since \cite{r4,r5}: it is approached only as the dissipation per cycle grows, and bounds tying accuracy to entropy production and to speed are a developed line \cite{r6,r7,rWong,rYu,rBanerjee}.
+
+Free energy is not the only thing a molecular machine can run short of. A polymerase in a cell works in a bath of nucleotides held far from equilibrium, with free energy in excess, while the transitions it can make are set by its own rates. The quantity that counts those is the dynamical activity, the one-way traffic summed over the edges of the Markov graph \cite{r8,r9},
+
+\begin{equation}
+A=\sum_{e}\bigl(f^{+}_{e}+f^{-}_{e}\bigr),
+\end{equation}
+
+with $f^{+}_{e} = \pi _{i}k_{ij}$ and $f^{-}_{e} = \pi _{j}k_{ji}$ the stationary one-way fluxes on the edge joining states $i$ and $j$. Activity is a natural budget for a machine whose parts must move to work, and it is a different functional of the dynamics from the entropy production \cite{r10,r11}.
+
+Here we bound proofreading accuracy by activity. Three results follow. At fixed activity the throughput available at a given distance above the Hopfield floor obeys a power law whose exponent is the number of discriminating checkpoints that a route crosses in series, whatever the number of discriminating edges or of cycles in the network. Stalling the wrong branch instead of discarding it lowers the activity, so accuracy is bought without paying in transitions. And every checkpoint obeys a linear relation between the fidelity it gains and the correct product it loses, the trade-off established for the ribosome \cite{r26}; separating its discard and stall factors shows that eight of sixteen measured checkpoints reach a gain that discarding alone cannot. Together these bound a proofreader by the moves it makes rather than the energy it burns, and say that the cheapest move is to wait.
+
+\textit{Counting a proofreader's transitions.} Discrimination needs one machine and two substrates. A right branch and a wrong branch share the free-enzyme state, and the wrong branch is the right branch with every rate of return to that state multiplied by $F$ (Fig. 1a). The error is the ratio of terminal occupancies, $\varepsilon = \pi _{W}(m) / \pi _{R}(m)$; we write $R = \varepsilon F^{m}$ for the error ratio and $\delta = R - 1$ for the distance above the floor. The throughput $J$ is the current on the productive edge. Two structural facts carry the argument. The activity is linear in the one-way fluxes, which is what makes the numerical optimum certifiable; and switching an edge off sets both of its one-way fluxes to zero, which lies inside the feasible set, so optimizing over a complete candidate graph optimizes over all of its subgraphs at once.
+
+\begin{figure*}
+\includegraphics[width=\textwidth]{prl_fig1.png}
+\caption{The activity bound and the chain that attains it. (a) The template: a right and a wrong branch share the free state, the wrong branch discarding $F$ times faster and advancing $S$ times slower. (b) The optimum of $J / A$ over all rates of the complete template against the law, for $m = 2,$ 3, 4 at $F = 20$ (filled) and 50 (open). (c) The same optimum divided by the bound, against the distance $\delta$ above the Hopfield floor. (d) Fitted exponent against the number $\nu$ of discriminating checkpoints in series, for chains (circles), chains in which some discards do not discriminate (diamonds), and a fork and a diamond with parallel routes (squares). Squares follow the protocol of the End Matter, under which chains give 0.995, 1.994 and 2.992.}
+\label{fig:1}
+\end{figure*}
+
+\textit{Activity bounds the accuracy of any proofreader.} Because the branches meet only at the free state, every quantity is read per binding event. The binding rate is the same in both branches and each excursion makes at least two transitions, so the activity is at least four times the binding rate. The accuracy is then controlled by a product inequality that holds well beyond the series design. For any finite Markov chain whose absorbing states are a discard, a target, or neither, with arbitrary routing, cycles and revisits, let $h$ be the probability of absorption in a target and $a_{i} = -\partial$ ln $h / \partial$ ln $d_{i}$ its elasticity with respect to the kill rate of state $i$. Then $h \le \prod _{i}$(1 $- a_{i}$). The series design attains this with equality. Scaling every kill rate by a common factor and applying the inequality between the arithmetic and geometric means turns this into a differential inequality which, integrated over ln $F$, gives a quantitative Hopfield bound valid for every $m$ and every design.
+
+Expanded at small $\delta$, the bound yields the central result, in which $\nu$ is the number of discriminating checkpoints crossed in series:
+
+\begin{equation}
+\frac{J}{A}\;\le\;\frac{1}{4}\left[\frac{\delta}{\nu\,(1-1/F)}\right]^{\nu}\bigl(1+O(\delta)\bigr).
+\end{equation}
+
+The prefactor is the four transitions of a binding event, two in each branch; the exact chain returns 0.25000 at $F = 5,$ 20 and 100. The content of the bound is the inequality between the arithmetic and geometric means: $\delta$ fixes the sum of the reciprocal rejection ratios, each the ratio of discard to forward rate at a checkpoint, $J$ is their product, and a product at fixed sum is maximal when the terms are equal, with a unique equality case. The optimum over all rates of the complete template falls on the law (Fig. 1b) and reaches 0.994 to 0.999 of the bound at the smallest distances examined (Fig. 1c). Near the floor almost every transition is a binding or a discard, so Eq. (2) is there a bound on binding attempts per product, the cost of proofreading that was related explicitly to accuracy for aminoacylation \cite{rSF79,r3}.
+
+The exponent is the depth $\nu$, not the number of discriminating edges nor of the cycles they close. A chain with $m - 1$ checkpoints has $\nu = m - 1$. Figure 1d fits the exponent for chains with one to five checkpoints and obtains 0.998, 1.998, 2.998, 3.997 and 4.997; setting single discards non-discriminating moves the fitted exponent to the count of the discriminating ones alone, with three of which one is dead giving 1.998 and of which two are dead giving 0.997. Networks with parallel routes separate depth from the other counts. A fork whose two checkpoints lie on different routes has two discriminating discards and gives 0.995, the value for $\nu = 1$; a diamond has three, two of them in series on either route, and gives 1.994, with $J/A$ equal to that of the two-checkpoint chain to ten digits. For a single driven transition the depth reached is one plus the number of independent cycles at or downstream of the drive \cite{r12}. Depth is counted on a route: one reaching the product across only $k$ checkpoints caps the error at $F^{-(k+1)}$ whatever follows, and a bypass from the first state of a five-checkpoint chain raises the floor from 1.6 $\times 10^{-8}$ to 2.5 $\times 10^{-3}$.
+
+\textit{The optimum is a chain of equal checkpoints.} Writing $r_{k}$ for the rejection ratio at checkpoint $k$, the chain with irreversible forward steps gives $\varepsilon F^{m} = \prod _{k}$(1 + $r_{k}$)/($r_{k}$ + 1/$F$), and equal $r_{k}$ minimize $\prod _{k}r_{k}$ at fixed $\sum _{k}$1/$r_{k}$. The predicted optimum $r = \nu$(1 $- 1 / F$)/$\delta$ is matched to 1.0003: at $m = 3$ and $\delta = 10^{-3}$ both checkpoints carry a ratio of 1,900 against a predicted 1,900. The design is explicit, so the law is achievable for every $m$.
+
+\textit{Activity against affinity.} The energetic price of accuracy is an affinity. With one transition per branch driven by $\Delta\mu$, in units of $k_{\mathrm{B}}T$, the error obeys $\delta > e^{-\Delta\mu}(F^{\nu} - 1)$ \cite{r12}. Minimizing the error of that network over its rates, we find a smallest distance $\delta_{\min} \simeq c\,e^{-\Delta\mu/(\nu+1)}$, with $c = 8.5$ and 21.6 for $\nu = 1$ and 2 at $F = 20$ (Supplemental Material, Sec. S4). Affinity buys distance exponentially and activity as a power: ten times closer to the floor costs $(\nu + 1)\ln 10$ in affinity and a factor $10^{\nu}$ in transitions. The entropy production is their product, $\sigma = j\,\Delta\mu \le A\,\Delta\mu/3$, with $j$ the current on the driven transitions. Above $\delta_{\min}$ the optimum at fixed affinity returns to Eq. (2), reaching 0.95 of it at $\delta = 10^{-2}$ for $\Delta\mu = 35$ and 0.98 for $\Delta\mu = 40$; below it no activity suffices.
+
+\textit{Stalling buys accuracy without spending activity.} Real proofreaders do not only discard. A polymerase extends a mismatched primer far more slowly than a matched one, and a ribosome holds a near-cognate complex without advancing it. Discrimination through a barrier rather than a binding energy has been analyzed as kinetic discrimination \cite{rSP13}; a stall is of that kind, and what we add is its price in activity. Let the wrong branch keep its binding rates, multiply its discard rates by $F$, and divide every forward move by a stall factor $S$. Writing the stalled generator as $Q'$ = \textit{DQ}$_{F}$ with $D$ = diag(1, 1/$S$, \ldots) makes the unnormalized weights proportional to those of a discard-only machine with discrimination \textit{FS}. Normalization is not free: the weights divide by $Z = \sum _{i}\pi _{i} / d_{i}$, so every flux divides by $Z$, the current and the activity both fall by that factor, and it is their ratio, not the activity alone, that the stall improves. We therefore solve the chain directly. Flux balance gives
+
+\begin{equation}
+\varepsilon=\left[\frac{e+x}{e+SFx}\right]^{m-1}\frac{u+x}{u+Fx},
+\end{equation}
+
+with $x$ the matched discard rate, $u$ the advance rate of the first checkpoint, which does not stall, and $e$ that of the others; this reproduces an exact rational solve of the same chain, over $m = 2$ to 5, $F = 5$ to 100 and discard-to-advance ratios from 0.005 to 0.5.
+
+\begin{figure*}
+\includegraphics[width=\textwidth]{prl_fig2.png}
+\caption{Stalling buys accuracy without spending activity. (a) Error against stall factor, relative to no stalling, for $m = 2$ to 5 at $F = 20$; the asymptotic slope is $-$($m - 1$). (b) Throughput, activity and their ratio against stall factor at $m = 4$ and $F = 20,$ each relative to no stalling. (c) The per-checkpoint law for three effective discriminations; the ceiling $G = F_{\mathrm{eff}}$ is reached only when every correct product is lost.}
+\label{fig:2}
+\end{figure*}
+
+We next asked what a stall costs. Raising $S$ at fixed rates lowers the error with asymptotic slope $-$($m - 1$) (Fig. 2a, fitted $- 0.998$, $- 1.997$, $- 2.995$ and $- 3.994$ for $m = 2$ to 5), while the activity \textit{falls}, because a stalled wrong complex waits without jumping. At $m = 4$ and $F = 20$ the throughput falls by 1.1\%, the activity by 6.0\%, and their ratio rises by 5.2\% while the error drops eleven decades (Fig. 2b). At $m = 4,$ over discard-to-advance ratios from 0.005 to 0.5 and $F$ from 5 to 100, the ratio $J / A$ rises by as much as 24\% and never falls, and at $m = 2,$ where only one checkpoint stalls, it is exactly unchanged. What a stall does cost is occupancy: a stalled complex holds the enzyme, which is the 1.1\% of throughput above when the two substrates bind at the same rate, and more in proportion when wrong substrates are in excess. That cost is paid in time, not in transitions.
+
+\textit{Loss sets the gain one checkpoint can buy.} Consider a single checkpoint with matched and mismatched discard rates $x_{m}$ and $x_{w}$ and forward rates $e_{m}$ and $e_{w}$. It loses a fraction $\ell = x_{m}$/($x_{m}$ + $e_{m}$) of right substrate, and improves the error by a gain
+
+\begin{equation}
+G=1+\bigl(F_{\mathrm{eff}}-1\bigr)\ell,\qquad F_{\mathrm{eff}}=FS=\frac{x_{w}}{x_{m}}\,\frac{e_{m}}{e_{w}}.
+\end{equation}
+
+The right throughput per binding attempt is 1 $- \ell$, so $J = k_{\mathrm{b}}$($F_{\mathrm{eff}} - G$)/($F_{\mathrm{eff}} - 1$): at fixed effective discrimination, throughput falls linearly with accuracy, and the ceiling $G = F_{\mathrm{eff}}$ is reached only when every correct product is lost (Fig. 2c). This is the linear trade-off between efficiency and accuracy established for tRNA selection on the ribosome \cite{r26}, with $F_{\mathrm{eff}}$ in the place of the maximal discrimination, and the cost of proofreading by DNA polymerases has been measured alongside its specificity \cite{rFersht}. What Eq. (4) adds is the factorization $F_{\mathrm{eff}} = FS$, which separates the two ways a machine can buy accuracy: raising $F$ raises both the gain and the loss, while raising $S$ raises the gain alone.
+
+\textit{Sixteen measured checkpoints.} We assembled sixteen checkpoints whose four rates come from a single study under single conditions, covering twelve DNA polymerase checkpoints, one RNA polymerase III checkpoint and three ribosome checkpoints \cite{r13,r14,r15,r16,r17,r18,r19,r20,r21}. Figure 3a places them on the plane of loss against effective discrimination. The polymerases sit at losses below 1.4 $\times 10^{-3}$ and discriminations up to $10^{7}$, the ribosome at losses near 2 $\times 10^{-2}$ and discriminations below $10^{4}$. Across the set, $F$ spans 1.7 orders of magnitude and $S$ spans 5.8: almost all of the variation in effective discrimination is in the stall factor.
+
+\begin{figure*}
+\includegraphics[width=\textwidth]{prl_fig3.png}
+\caption{Sixteen measured checkpoints. (a) The checkpoints on the plane of loss against effective discrimination, with contours of constant gain. (b) Correct product lost against the share of log $F_{\mathrm{eff}}$ carried by stalling, with the least-squares fit over all sixteen. (c) Loss at which a discard-only checkpoint with the measured $F$ would reach the measured gain, against the measured loss; open symbols at ``none'' are checkpoints whose gain exceeds $F$. The dashed line marks equal loss. (d) Gain predicted from the four rates (blue) against gain measured by comparing the enzyme with its exonuclease-deficient form (orange); the T7 measurement is a floor, because the proofreading-proficient error rate sits at the assay background.}
+\label{fig:3}
+\end{figure*}
+
+The two routes trade against each other in the way the factorization requires. Defining the stall share as the fraction of log $F_{\mathrm{eff}}$ carried by log $S$, the correct product lost falls by 4.94 decades across the observed range of that share ($r = - 0.76$, $P = 6 \times 10^{-4}$, $n = 16$; Fig. 3b). Within the twelve DNA polymerase checkpoints the slope is $- 5.13$ decades ($r = - 0.45$, $P = 0.14$; Spearman $\rho = - 0.64$, $P = 0.025$). The rates that loss and stall share have in common do not produce the trend. Reassigning the wrong-branch rates among checkpoints at random, which keeps every loss, gives a positive correlation on average, 0.37 over the sixteen and 0.44 within the polymerases, and one as negative as observed in none of 20,000 reassignments over the sixteen and in twelve within the polymerases. Machines that discriminate by holding the wrong substrate rather than by cutting it keep more of what they make.
+
+What discarding alone would cost follows from Eq. (4) at $S = 1$. A checkpoint with the measured $F$ reaches the measured gain only at a loss ($G - 1$)/($F - 1$), and not at all when $G \ge F$. Eight of the sixteen checkpoints lie beyond that ceiling (Fig. 3c). For the other eight the loss required is 0.08 to 0.93, between 8.8 and 1.6 $\times 10^{4}$ times the loss measured: T7 DNA polymerase would give up 93\% of its correct product, fourteen binding attempts for each one it now makes, where it gives up 5.75 $\times 10^{-5}$.
+
+We then tested the gain predicted from the four rates against a gain measured a different way. Comparing an enzyme with its exonuclease-deficient form in a mutation assay returns the proofreading contribution without using any kinetic rate. For human polymerase $\gamma$ Eq. (4) predicts 4.1 to 6.7 across three mispairs against 14 to 30 measured \cite{r22}; for Klenow it predicts 1.4 at the one template position whose four rates are all measured, against a measured average of 4 to 7 with a per-mispair range from no effect to 63 \cite{r23}; for T7 it predicts 117 against a measured floor of 18, a floor because the proofreading-proficient error rate sits at assay background \cite{r24,r25} (Fig. 3d). The prediction falls below the measurement for polymerase $\gamma$ and Klenow, by factors of 2 to 7, and is consistent with the T7 floor. One checkpoint is a lower estimate where a buried mismatch is still excised, as measured for T7 \cite{r13}.
+
+\textit{Limitations.} The depth exponent is proved for chains; for networks with parallel routes it is verified numerically on the topologies of Fig. 1d. Equation (2) is the law near the floor, where discards outnumber advances; the measured checkpoints lose between 1.4 $\times 10^{-5}$ and 2.8 $\times 10^{-2}$ of their correct product and lie far from it, where Eq. (4) is the exact relation. The sixteen checkpoints come from studies with different buffers and substrates, so effective discriminations are comparable within a class and not across classes; 47 of the 64 rates are measured directly, and leaving every row of one enzyme out in turn moves the slope of Fig. 3b between $- 3.71$ and $- 5.29.$ Each checkpoint takes all four of its rates from one study because the two published routes to $F_{\mathrm{eff}}$ for the ribosome differ by one to two decades \cite{r21,r26}. The comparison with the energetic bound covers one driven transition per branch; machines driven at several transitions are not covered (Supplemental Material \cite{rSM}). Activity and entropy production are different functionals but need not select different designs: in a three-checkpoint chain carrying the binding and advance free-energy drops measured for T7 DNA polymerase, raising $F$ at fixed error changes $J/A$ by under 8\% while $J/\sigma$ falls by 61 to 72\%, across the whole range the kinetics leave open for the wrong branch's advance step, whose internal equilibrium is not measurable \cite{rPatel,rWong}.
+
+The picture that follows is simple. A proofreader with a fixed transition budget cannot lower its error without paying, but the price it pays depends on which move it makes. Cutting the wrong substrate is expensive, because the same blade cuts the right one. Holding it is not, because a complex that waits spends nothing. The machines that have been measured sit where that distinction says they should, and the exponent that governs the trade near the floor is the depth of the reaction graph, not its size.
+
+\begin{acknowledgments}
+D.P.C. acknowledges support from SECIHTI grant PEE-2026-J-26. G.V.-V. acknowledges
+support from DGAPA-PAPIIT grant IN234029 and SECIHTI grant CBF-2025-G-789.
+\end{acknowledgments}
+
+\noindent\textit{Data availability.} The code and rate tables that reproduce every
+figure, bound and table entry in this Letter, together with the verification
+scripts, are openly available in Ref.~\cite{rCode}.
+
+\begin{thebibliography}{36}
+\bibitem{r1} J. J. Hopfield, Kinetic proofreading: A new mechanism for reducing errors in biosynthetic processes requiring high specificity, Proc. Natl. Acad. Sci. U.S.A. \textbf{71}, 4135 (1974).
+\bibitem{r2} J. Ninio, Kinetic amplification of enzyme discrimination, Biochimie \textbf{57}, 587 (1975).
+\bibitem{r3} R. R. Freter and M. A. Savageau, Proofreading systems of multiple stages for improved accuracy of biological discrimination, J. Theor. Biol. \textbf{85}, 99 (1980).
+\bibitem{r4} C. H. Bennett, Dissipation-error tradeoff in proofreading, BioSystems \textbf{11}, 85 (1979).
+\bibitem{r5} M. Ehrenberg and C. Blomberg, Thermodynamic constraints on kinetic proofreading in biosynthetic pathways, Biophys. J. \textbf{31}, 333 (1980).
+\bibitem{r6} A. Murugan, D. A. Huse, and S. Leibler, Speed, dissipation, and error in kinetic proofreading, Proc. Natl. Acad. Sci. U.S.A. \textbf{109}, 12034 (2012).
+\bibitem{r7} P. Sartori and S. Pigolotti, Thermodynamics of error correction, Phys. Rev. X \textbf{5}, 041039 (2015).
+\bibitem{rWong} F. Wong, A. Amir, and J. Gunawardena, Energy-speed-accuracy relation in complex networks for biological discrimination, Phys. Rev. E \textbf{98}, 012420 (2018).
+\bibitem{rYu} Q. Yu, A. B. Kolomeisky, and O. A. Igoshin, The energy cost and optimal design of networks for biological discrimination, J. R. Soc. Interface \textbf{19}, 20210883 (2022).
+\bibitem{rBanerjee} K. Banerjee, A. B. Kolomeisky, and O. A. Igoshin, Elucidating interplay of speed and accuracy in biological error correction, Proc. Natl. Acad. Sci. U.S.A. \textbf{114}, 5183 (2017).
+\bibitem{r8} V. Lecomte, C. Appert-Rolland, and F. van Wijland, Thermodynamic formalism for systems with Markov dynamics, J. Stat. Phys. \textbf{127}, 51 (2007).
+\bibitem{r9} J. P. Garrahan, Simple bounds on fluctuations and uncertainty relations for first-passage times of counting observables, Phys. Rev. E \textbf{95}, 032134 (2017).
+\bibitem{r10} I. Di Terlizzi and M. Baiesi, Kinetic uncertainty relation, J. Phys. A \textbf{52}, 02LT03 (2019).
+\bibitem{r11} W. D. Pi\~neros and T. Tlusty, Kinetic proofreading and the limits of thermodynamic uncertainty, Phys. Rev. E \textbf{101}, 022415 (2020).
+\bibitem{r26} M. Johansson, J. Zhang, and M. Ehrenberg, Genetic code translation displays a linear trade-off between efficiency and accuracy of tRNA selection, Proc. Natl. Acad. Sci. U.S.A. \textbf{109}, 131 (2012).
+\bibitem{rSF79} M. A. Savageau and R. R. Freter, On the evolution of accuracy and cost of proofreading tRNA aminoacylation, Proc. Natl. Acad. Sci. U.S.A. \textbf{76}, 4507 (1979).
+\bibitem{r12} U. \c{C}etiner, Where energy is spent sets the depth of kinetic proofreading, arXiv:2608.25748.
+\bibitem{rSP13} P. Sartori and S. Pigolotti, Kinetic versus energetic discrimination in biological copying, Phys. Rev. Lett. \textbf{110}, 188101 (2013).
+\bibitem{rFersht} A. R. Fersht, J. W. Knill-Jones, and W.-C. Tsui, Kinetic basis of spontaneous mutation: Misinsertion frequencies, proofreading specificities and cost of proofreading by DNA polymerases of \textit{Escherichia coli}, J. Mol. Biol. \textbf{156}, 37 (1982).
+\bibitem{r13} T. L. Dangerfield, S. Kirmizialtin, and K. A. Johnson, Substrate specificity and proposed structure of the proofreading complex of T7 DNA polymerase, J. Biol. Chem. \textbf{298}, 101627 (2022).
+\bibitem{r14} M. J. Donlin, S. S. Patel, and K. A. Johnson, Kinetic partitioning between the exonuclease and polymerase sites in DNA error correction, Biochemistry \textbf{30}, 538 (1991).
+\bibitem{r15} W. J. Zahurancik, S. J. Klein, and Z. Suo, Significant contribution of the 3$'\to$5$'$ exonuclease activity to the high fidelity of nucleotide incorporation catalyzed by human DNA polymerase $\epsilon$, Nucleic Acids Res. \textbf{42}, 13853 (2014).
+\bibitem{r16} W. J. Zahurancik and Z. Suo, Comparison of the kinetic parameters of the truncated catalytic subunit and holoenzyme of human DNA polymerase $\epsilon$, DNA Repair \textbf{29}, 16 (2015).
+\bibitem{r17} R. D. Kuchta, P. Benkovic, and S. J. Benkovic, Kinetic mechanism whereby DNA polymerase I (Klenow) replicates DNA with high fidelity, Biochemistry \textbf{27}, 6716 (1988).
+\bibitem{r18} A. A. Johnson and K. A. Johnson, Exonuclease proofreading by human mitochondrial DNA polymerase, J. Biol. Chem. \textbf{276}, 38097 (2001).
+\bibitem{r19} N. Alic \textit{et al.}, Selectivity and proofreading both contribute significantly to the fidelity of RNA polymerase III transcription, Proc. Natl. Acad. Sci. U.S.A. \textbf{104}, 10400 (2007).
+\bibitem{r20} H. S. Zaher and R. Green, Hyperaccurate and error-prone ribosomes exploit distinct mechanisms during tRNA selection, Mol. Cell \textbf{39}, 110 (2010).
+\bibitem{r21} J. Zhang, K.-W. Ieong, M. Johansson, and M. Ehrenberg, Accuracy of initial codon selection by aminoacyl-tRNAs on the mRNA-programmed bacterial ribosome, Proc. Natl. Acad. Sci. U.S.A. \textbf{112}, 9602 (2015).
+\bibitem{r22} M. J. Longley, D. Nguyen, T. A. Kunkel, and W. C. Copeland, The fidelity of human DNA polymerase $\gamma$ with and without exonucleolytic proofreading and the p55 accessory subunit, J. Biol. Chem. \textbf{276}, 38555 (2001).
+\bibitem{r23} K. Bebenek, C. M. Joyce, M. P. Fitzgerald, and T. A. Kunkel, The fidelity of DNA synthesis catalyzed by derivatives of \textit{Escherichia coli} DNA polymerase I, J. Biol. Chem. \textbf{265}, 13878 (1990).
+\bibitem{r24} T. A. Kunkel, S. S. Patel, and K. A. Johnson, Error-prone replication of repeated DNA sequences by T7 DNA polymerase in the absence of its processivity subunit, Proc. Natl. Acad. Sci. U.S.A. \textbf{91}, 6830 (1994).
+\bibitem{r25} L. C. Kroutil, K. Register, K. Bebenek, and T. A. Kunkel, Exonucleolytic proofreading during replication of repetitive DNA, Biochemistry \textbf{35}, 1046 (1996).
+\bibitem{rSM} See Supplemental Material for the methods in full, the sixteen checkpoints with every rate (Table S1), the networks with parallel routes, the discard-only comparison, the comparison with the energetic bound (Fig. S2), and the engineered enzymes and the herpes polymerase (Fig. S1), which includes Refs. \cite{r13,r14,r15,r16,r17,r18,r19,r20,r21,r22,r23,r24,r25}.
+\bibitem{rPatel} S. S. Patel, I. Wong, and K. A. Johnson, Pre-steady-state kinetic analysis of processive DNA replication including complete characterization of an exonuclease-deficient mutant, Biochemistry \textbf{30}, 511 (1991).
+\bibitem{rWong} I. Wong, S. S. Patel, and K. A. Johnson, An induced-fit kinetic mechanism for DNA replication fidelity: direct measurement by single-turnover kinetics, Biochemistry \textbf{30}, 526 (1991).
+\bibitem{rCode} H. Tovar, G. V\'azquez-Victorio, A. Cervera, and D. P\'erez Calixto, hopfield-budget: code and rate tables for \textit{Dynamical activity bounds the accuracy of kinetic proofreading}, version v1.1-prl (2026), \url{https://github.com/Danpc11/hopfield-budget}.
+\end{thebibliography}
+
+\onecolumngrid
+\vspace{1.2em}
+\begin{center}\textbf{END MATTER}\end{center}
+
+\noindent\textit{Numerical optimization.} The activity is linear in the one-way fluxes and only the branch-sharing constraint is bilinear, which suits spatial branch and bound with McCormick envelopes; replacing each product by its envelope leaves a convex program lower-bounding the optimum on a box, and fixing the population ratios gives upper bounds. Two points of practice were needed. The node status is three-valued: an infeasible root relaxation proves impossibility, but a search that finds no incumbent proves nothing, and treating the second as the first inflates the error floor. Missing an incumbent biases the floor upward, so the estimate must fall with the node budget and settle; it fell 3.2\% and 2.3\% from fifteen to thirty nodes and 0.8\% from thirty to sixty, putting the residual bias near one percent. Convergence was confirmed with 400 Nelder-Mead restarts and with differential evolution.
+
+\noindent\textit{Networks with parallel routes.} The fork has states 0 to 3 with edges $0 \to 1$, $0 \to 2$, $1 \to 3$, $2 \to 3$, discards from 1 and 2 and release from 3; the diamond has states 0 to 4 with edges $0 \to 1$, $1 \to 2$, $1 \to 3$, $2 \to 4$, $3 \to 4$, discards from 1, 2 and 3 and release from 4. Every return to the free state carries $F = 20$ in the wrong branch. For each, $J/A$ was maximized over all rates at fixed error by sequential quadratic programming from thirty random starts, at four values of $\delta$ from $10^{-3}$ to $10^{-2}$, and the exponent is the least-squares slope of ln($J/A$) on ln $\delta$. Chains with one, two and three checkpoints treated the same way give 0.995, 1.994 and 2.992.
+
+\noindent\textit{Kinetic data.} Each checkpoint contributes four rates from one study under one set of conditions, one row per distinct checkpoint. Concentration-dependent entries are kept at the stated nucleotide concentration and listed separately where a source reports more than one. Reported standard errors were propagated into $F_{\mathrm{eff}}$ by Monte Carlo resampling with 20,000 draws. Four rows carry a flag: the Pol $\epsilon$ holoenzyme borrows its extension rates from the truncated catalytic subunit, two Klenow positions have wrong-branch forward rates that are upper bounds, and RNA polymerase III has its matched excision rate set by a stated ratio. No row was excluded after seeing its effect on the regression. $P$ values for $r$ and $\rho$ are two-sided. In the reassignment test the pair ($x_{w}$, $e_{w}$) of each checkpoint is permuted among checkpoints while ($x_{m}$, $e_{m}$) stay in place, and $F$, $S$ and the stall share are recomputed. The full table, the derivations and the verification scripts are in the Supplemental Material.
+
+\end{document}

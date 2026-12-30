@@ -1,5 +1,36 @@
 # Changelog
 
+## v1.1-prl
+
+The revision: the exponent is the depth, and the manuscript sources are in the
+repository.
+
+- The exponent of the activity law is the number of discriminating checkpoints
+  a route crosses in series, not the cycle rank of the discriminating edges.
+  Networks with parallel routes separate the two: a fork with two
+  discriminating discards on different routes behaves as one checkpoint, and a
+  diamond with three, two in series, as two. `data/manuscript/cycle_rank.json`
+  is replaced by `depth_exponents.json`.
+- Added `manuscript/topology_exponents.py`, which optimises the fork and the
+  diamond against chains under one protocol, so Table S2 compares like with
+  like.
+- Added `manuscript/activity_vs_affinity.py`, the comparison with the energetic
+  bound: affinity buys distance to the Hopfield floor exponentially and
+  activity buys it as a power.
+- Added `manuscript/fig3_stats.py`: the P values of Fig. 3b, the reassignment
+  null that permutes the wrong-branch rates while every loss stays in place,
+  and the discard-only comparison of Table S3.
+- Removed six of the earlier twenty-two checkpoints. They were scenarios, not
+  measurements: two synthetases at three assumed forward rates each.
+- Added `checks/t7_currencies.py`. It asks whether dynamical activity and
+  entropy production ever select different designs, using the free-energy drops
+  measured for T7 DNA polymerase. They do not: at fixed error, raising the
+  discard discrimination changes `J/A` by under 8% while `J/sigma` falls by 61
+  to 72%. The branch asymmetry that would separate them is the one quantity the
+  published kinetics leave undetermined, so the script sweeps it over the whole
+  range those kinetics allow rather than fixing it.
+- Put `manuscript/prl.tex` and `manuscript/supplement.tex` in the repository.
+
 ## v1.0-prl
 
 The version submitted to Physical Review Letters.

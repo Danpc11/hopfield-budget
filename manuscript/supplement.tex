@@ -1,0 +1,230 @@
+\documentclass[aps,prl,onecolumn,nofootinbib,notitlepage]{revtex4-2}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\begin{document}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\title{Supplemental Material\\ Dynamical activity bounds the accuracy of kinetic proofreading}
+\author{Hugo Tovar, Genaro V\'azquez-Victorio, Alejandra Cervera, Daniel P\'erez Calixto}
+\noaffiliation
+\date{\today}
+\maketitle
+
+\noindent Reference numbers follow the Letter. Section S1 gives the methods in
+full, Table~\ref{tab:s1} lists the sixteen checkpoints with every rate, Tables~\ref{tab:s2} and \ref{tab:s3} give the networks with parallel routes and the discard-only comparison, Sec. S4 compares the activity law with the energetic bound, and Fig.~\ref{fig:s1}
+shows the engineered enzymes and the herpes polymerase discussed in the Letter's closing
+paragraph.
+
+\section*{S1. Methods}
+
+\noindent\textbf{Network and definitions.} The machine is a continuous-time Markov jump process on $n$ states with edge set $E$. On an edge joining $i$ and $j$ the stationary one-way fluxes are $f^{+}_{e} = \pi _{i}k_{ij}$ and $f^{-}_{e} = \pi _{j}k_{ji}$, with $\pi$ the stationary distribution obtained from the matrix-tree theorem. The net current and the traffic on that edge are $j_{e} = f^{+}_{e} - f^{-}_{e}$ and $a_{e} = f^{+}_{e}$ + $f^{-}_{e}$: the part that transports and the part that churns. The activity is $A = \sum _{e} a_{e}$, the Schnakenberg edge traffic, and the entropy production rate, in units of $k_{\mathrm{B}}$, is $\sigma = \sum _{e}$ ($f^{+}_{e} - f^{-}_{e}$) ln($f^{+}_{e} / f^{-}_{e}$). Discrimination needs one machine and two substrates: a right branch and a wrong branch share the free-enzyme state 0, and the wrong branch is the right branch with every rate into 0 multiplied by $F$. The error is the ratio of terminal occupancies, $\varepsilon = \pi _{W}(m) / \pi _{R}(m)$; the error ratio is $R = \varepsilon F^{m}$ and $\delta = R - 1$ measures the distance above the Hopfield floor $F^{-m}$. The throughput $J$ is the current on the productive edge. Two structural facts are used throughout. Each term of $\sigma$ is a symmetrized relative entropy and is therefore jointly convex in the one-way fluxes, for any edge set. Switching an edge off sets $f^{+}_{e} = f^{-}_{e} = 0,$ which lies inside the feasible set, so optimizing over a complete candidate graph optimizes over all of its subgraphs at once.
+
+\noindent\textbf{Bounds.} Because the branches meet only at 0, every quantity is read per binding event, that is per excursion from 0. The binding rate out of 0 is the same in both branches, and each branch makes at least two transitions per excursion (bind, leave), so the activity obeys $A \ge$ 4$k_{0}$. Lemma 1, the product inequality, applies to any finite Markov chain with transient states $S$ whose absorbing states are a discard, a target or neither, with any routing, cycles and revisits. Let $h$ be the probability of absorption in a target from a given start and $a_{i} = -\partial$ln $h / \partial$ln $d_{i}$ its elasticity with respect to the kill rate of state $i$. Then $h \le \prod _{i}$(1 $- a_{i}$). The proof is by induction on the number of killing states: making one killing state absorbing removes it from the chain and leaves elasticities that can only be larger, and a start distribution reduces to single starts by concavity of ln(1 $- \cdot$). The series design attains the inequality with equality, as does a single checkpoint revisited geometrically; the Markov property is essential, since two deterministic visits violate it. Lemma 2 follows by scaling every kill rate by a common factor and applying the inequality between the arithmetic and geometric means: with $\kappa = -$d ln $h$/d$t$ and $n$ transient states, $\kappa \le n$(1 $- h^{1/n}$). Theorem 1 integrates Lemma 2 over ln $F$. With $\zeta$ the probability that a right-branch binding event ends by release from $m$, and $b$ the probability of discard after reaching $m$, $\varepsilon F^{m} \ge$ (1 $- c\zeta ^{1/(m-1)}$)$^{-(m-1)} e^{cb}$ with $c = 1 - 1 / F$. Theorems 2 and 3 are the converses for the released current and for the productive-edge current, and Theorems 4 and 5 treat the strong last checkpoint. Expanding Theorems 2 and 3 at small $\delta$ gives the bound quoted in the main text, with the order-$\delta$ correction. Its content is the inequality between the arithmetic and geometric means over the checkpoints in series: $\delta$ fixes the sum of the reciprocal rejection ratios, $J$ is their product, and a product at fixed sum is maximal when the terms are equal, with a unique equality case. The prefactor is one quarter, the four transitions of a binding event in the two branches; the exact chain returns 0.25000 at $F = 5,$ 20 and 100, for one checkpoint and for two. The optimum over all rates of the complete template gives 0.24997 at $\delta = 10^{-4}$ for $m = 2$ at each of these $F$. A machine in which the wrong substrate also binds $F$ times more slowly is a different model: its wrong branch carries 1/$F$ of the binding traffic and the prefactor, with $\delta$ measured from that machine's own floor, is $F$/(2($F$ + 1)), that is 0.41667, 0.47619 and 0.49505 at $F = 5,$ 20 and 100. The Letter uses equal binding rates throughout.
+
+\noindent\textbf{Optimal architecture.} With the forward steps irreversible every transition is counted once, and the chain 0 $\to$ 1 $\to$ … $\to m \to$ 0 with a discard at each intermediate state admits a closed form. Writing $r_{k}$ for the rejection ratio at checkpoint $k$, $\varepsilon F^{m} = \prod _{k}$(1 + $r_{k}$)/($r_{k}$ + 1/$F$), and $A / J$ = [(1 + $\sum _{k}\rho ^{R}_{k}$ + $P_{R}$) + (1 + $\sum _{k}\rho ^{W}_{k}$ + $P_{W}$)]/$P_{R}$, with $P_{c} = \prod _{k}$(1 + \textit{cr}$_{k}$)$^{-1}$ the pass probability and $\rho ^{c}_{k} = \prod _{j<k}$(1 + \textit{cr}$_{j}$)$^{-1}$ the probability of reaching checkpoint $k$, for $c = 1$ on the right branch and $c = F$ on the wrong one. For large $r_{k}$ each branch makes two transitions per excursion, so $A / J$ tends to 4$\prod _{k}$(1 + $r_{k}$). Equal $r_{k}$ minimize $\prod _{k}r_{k}$ at fixed $\sum _{k}$1/$r_{k}$, which is where the law comes from, and the design is explicit, so the law is achievable for every $m$. The predicted optimum $r_{k} = \nu$(1 $- 1 / F$)/$\delta$ is matched to 1.0003. At $m = 3$ and $\delta = 10^{-3}$ both checkpoints carry a rejection ratio of 1,900 against a predicted 1,900; at $m = 4$ the three ratios are 2,860 against 2,850. With stalling switched off all $m$ checkpoints come out identical to a dispersion of 3 $\times 10^{-7}$; at $S = 50$ the first $m - 1$ are identical and the last is 5.3\% lower, which is the strong final gate of Theorem 5.
+
+\noindent\textbf{Stalling at fixed activity.} A stalled machine keeps the binding rates out of 0, multiplies the discard rates by $F$, and divides every other move out of a bound state, and the product step out of $m$, by a stall factor $S \ge$ 1. Writing the stalled generator as $Q'$ = \textit{DQ}$_{F}$ with $D$ = diag(1, 1/$S$, …, 1/$S$) makes the unnormalized weights of the stalled machine proportional to those of a discard-only machine with discrimination \textit{FS}. Normalization is not free: the weights must be divided by $Z = \sum _{i}\pi _{i} / d_{i}$, so every flux divides by $Z$. The current and the activity therefore both fall, the activity faster, and it is their ratio $J / A$ that the stall improves. The results below are obtained by solving the chain directly rather than by the unnormalized correspondence. For the chain with $m$ checkpoints, matched discard rate $x$, advance rate $u$ at the first checkpoint, which does not stall, advance rate $e$ at the others and stall factor $S$, flux balance gives $\varepsilon$ = [($e$ + $x$)/($e$ + \textit{SFx})]$^{m-1}$ ($u$ + $x$)/($u$ + \textit{Fx}), which was checked against the chain solved at sixty digits over 720 parameter combinations, worst relative difference 9 $\times 10^{-61}$. At fixed rates with $m = 4$ and $F = 20$ and a discard rate one twentieth of the advance rate, raising $S$ lowers the throughput by 1.1\% and the activity by 6.0\%, so $J / A$ rises by 5.2\% while the error falls eleven decades. Over discard-to-advance ratios from 0.005 to 0.5 and $F$ from 5 to 100, $J / A$ rises by as much as 24\% and never falls, and at $m = 2,$ where only one checkpoint stalls, it is exactly unchanged.
+
+\noindent\textbf{The per-checkpoint law.} One checkpoint with right and wrong discard rates $x_{m}$ and $x_{w}$ and forward rates $e_{m}$ and $e_{w}$ loses a fraction $\ell = x_{m}$/($x_{m}$ + $e_{m}$) of right substrate and improves the error by $G = 1$ + ($F_{\mathrm{eff}} - 1$)$\ell$, with $F_{\mathrm{eff}}$ = \textit{FS} = ($x_{w} / x_{m}$)($e_{m} / e_{w}$). Right throughput per binding attempt is 1 $- \ell$, so at binding rate $k_{\mathrm{b}}$ the throughput is $J = k_{\mathrm{b}}$($F_{\mathrm{eff}} - G$)/($F_{\mathrm{eff}} - 1$): at fixed $F_{\mathrm{eff}}$ throughput falls linearly with accuracy. The ceiling $G = F_{\mathrm{eff}}$ is reached only at $\ell = 1.$ For $k$ checkpoints Theorem 3 gives $G \le$ [1 + ($F_{\mathrm{eff}} - 1$)(1 $- h^{1/k}$)]$^{k}$. The identity was checked on $10^{4}$ random checkpoints and on the ribosome, T7 and Pol $\varepsilon$ rates. The law carries one condition that the algebra leaves unstated: the discriminating edges must separate the free state from the product. A route that reaches the product across only $k$ of them caps the error at $F^{-(k+1)}$ whatever follows, so $\nu$ counts the checkpoints on that route alone. A bypass from state 1 in a chain of five checkpoints raises the floor from 1.56 $\times 10^{-8}$ to 2.5 $\times 10^{-3}$.
+
+\noindent\textbf{Numerical optimization.} The activity is linear in the one-way fluxes and only the branch-sharing constraint is bilinear, which suits spatial branch and bound with McCormick envelopes. For a product on a box the four McCormick inequalities give its convex hull; they are exact at the corners and relaxed inside, so they tighten as the box shrinks. Replacing each product by its envelope leaves a convex program whose value lower-bounds the true optimum on that box, and upper bounds come from fixing the population ratios, which makes the products affine. Two points of practice were needed. The node status is three-valued: an infeasible root relaxation proves impossibility, but a branch and bound that finds no incumbent proves nothing, and treating the second as the first inflates the error floor. Missing an incumbent always biases the floor upward, so the estimate must fall with the node budget and settle; at two representative throughputs it fell by 3.2\% and 2.3\% from fifteen to thirty nodes and by a further 0.8\% from thirty to sixty, which puts the residual bias near one percent. Convergence was confirmed with 400 Nelder-Mead restarts and with differential evolution, which agree. The depth exponent was tested on chains carrying one to five discriminating discards, each optimized at fixed activity and fixed error: the fitted exponents are 0.998, 1.998, 2.998, 3.997 and 4.997 for $\nu = 1$ to 5. Setting single discards non-discriminating confirms that only discriminating checkpoints count: three discards of which one does not discriminate give 1.998, three of which two do not give 0.997, and four of which one does not give 2.998. Networks with parallel routes separate the depth $\nu$ from the number of discriminating discards and from the number of cycles they close (Table~\ref{tab:s2}). Each was optimized over all of its rates at fixed error, by sequential quadratic programming from thirty random starts, at four values of $\delta$ from $10^{-3}$ to $10^{-2}$ and $F = 20$; the exponent is the least-squares slope of ln($J/A$) on ln $\delta$. This is a second protocol, with fewer and larger distances than the scan above, and under it the chains with one, two and three checkpoints give 0.995, 1.994 and 2.992, so Table~\ref{tab:s2} compares like with like. The fork and the diamond return the exponent and the value of $J/A$ of the chain with the same depth, to ten digits.
+
+\noindent\textbf{Kinetic data.} Sixteen checkpoints were taken from the literature under one rule: all four rates from the same study and the same conditions, one row per distinct checkpoint. For T7 this keeps the n-0 template position and one of the two published measurements. Concentration-dependent entries are kept at the stated nucleotide concentration and listed separately where the source reports more than one, as for polymerase $\gamma$ and T4. Reported standard errors were propagated into $F_{\mathrm{eff}}$ by Monte Carlo resampling with 20,000 draws, quoted as 16 to 84\% intervals. Of the sixty-four rates, forty-seven are measured, twelve are computed from a measured $k_{\mathrm{pol}}$ and $K_{\mathrm{d}}$, three are assumed and two are upper limits. Four rows carry a flag: Pol $\varepsilon$ holoenzyme borrows its extension rates from the truncated catalytic subunit, Klenow 9A and 13T have wrong-branch forward rates that are upper bounds, and RNA Pol III has its matched excision rate set by the stated $10^{5}$ ratio. Six rows of an earlier twenty-two-row set were removed because they were scenarios rather than measurements: two synthetases at three assumed forward rates each, with the stall factor fixed at one and the discard factor identical within each enzyme.
+
+\noindent\textbf{Stall share.} The stall share is the fraction of log $F_{\mathrm{eff}}$ contributed by log $S$. By class, the twelve DNA polymerase checkpoints run from 0.667 to 0.950 with losses from 1.40 $\times 10^{-5}$ to 1.35 $\times 10^{-3}$, RNA Pol III is 0.845, and the three ribosome checkpoints run from 0.401 to 0.482 with losses from 1.37 $\times 10^{-2}$ to 2.85 $\times 10^{-2}$. Across the sixteen, $F$ spans 1.7 orders of magnitude, from 2.27 to 126.1, and $S$ spans 5.8, from 7.9 to 5 $\times 10^{6}$. The regression of $log_{10}$ loss on stall share has slope $- 4.94$ decades with $r = - 0.763$; leaving every row of one enzyme out in turn moves the slope between $- 3.71$ and $- 5.29.$ The two-sided $P$ of that correlation is $5.8 \times 10^{-4}$, and Spearman's $\rho$ is $- 0.769$ ($P = 5.0 \times 10^{-4}$). Within the DNA polymerases alone the slope is $- 5.13$ with $r = - 0.449$ ($P = 0.14$) and $\rho = - 0.639$ ($P = 0.025$). Loss and stall share have the matched rates $x_{m}$ and $e_{m}$ in common, so the correlation was also compared with a reassignment null: the pair ($x_{w}$, $e_{w}$) is permuted among checkpoints while ($x_{m}$, $e_{m}$), and with them every loss, stay in place, and $F$, $S$ and the stall share are recomputed. Over 20,000 reassignments the mean correlation is $+ 0.37$ for the sixteen and $+ 0.44$ within the DNA polymerases, so the shared rates act against the observed trend; a correlation as negative as the observed one occurs in none of the 20,000 for the sixteen, in 13 when the reassignment is kept within each class, and in 12 within the DNA polymerases.
+
+\noindent\textbf{Discard-only comparison.} Setting $S = 1$ in the per-checkpoint law gives the loss at which a checkpoint with the measured discard factor $F$ would reach the measured gain $G$ without stalling: $\ell_{\mathrm{d}}$ = ($G - 1$)/($F - 1$) when $G < F$, and no loss when $G \ge F$, because $F$ is then the ceiling. Table~\ref{tab:s3} lists it for every checkpoint. Eight of the sixteen have $G \ge F$. For the other eight $\ell_{\mathrm{d}}$ runs from 0.081 to 0.927, between 8.8 and 1.6 $\times 10^{4}$ times the measured loss. For T7, $\ell_{\mathrm{d}} = 0.927$ against a measured $5.75 \times 10^{-5}$: binding attempts per correct product, 1/(1 $- \ell$), rise 13.8-fold. The two Klenow rows flagged as bounds carry lower bounds on $G$ and stay beyond the ceiling.
+
+\noindent\textbf{Independent test of the gain.} The gain predicted from Table S1, $G = 1$ + ($F_{\mathrm{eff}} - 1$)$\ell$, against the proofreading contribution measured by mutation assay on exonuclease-proficient and exonuclease-deficient enzyme, a readout that shares no rate with the kinetics. T7: 117 predicted against at least 18 measured, a floor because the proofreading-proficient error rate sits at assay background\cite{r24,r25}. Klenow: 1.4 at the one template position whose four rates are all measured, against an average of 4 to 7 and a per-mispair range from no effect to 63\cite{r23}; the other two positions carry limiting rates and give only lower bounds of 342 and 411. Pol $\gamma$: 4.1 to 6.7 predicted across three mispairs, against 14 to 30 measured\cite{r22}, and against 4.3 from the paper that reports the rates\cite{r18}. No matched pair exists for Pol $\varepsilon$ or RNA Pol III.
+
+\noindent\textbf{Statistics and reproducibility.} All optimizations and resamplings use fixed seeds, recorded with each result file. Intervals on $F_{\mathrm{eff}}$ are 16 to 84\% Monte Carlo intervals over 20,000 draws of the reported standard errors; regression slopes are least squares, with leave-one-enzyme-out as the stability check. No statistical test was used to select data, and no row was excluded after seeing its effect on the regression. The analysis code, the rate tables and the verification scripts are in the repository, which records the package versions used; every number quoted above is reproduced by a script in it.
+
+
+\section*{S2. The sixteen checkpoints}
+
+\begin{table}[h]
+\caption{Every checkpoint with its four rates, in s$^{-1}$, the discard factor $F=x_{w}/x_{m}$,
+the stall factor $S=e_{m}/e_{w}$, the loss $\ell=x_{m}/(x_{m}+e_{m})$, the share of
+$\log F_{\mathrm{eff}}$ carried by stalling, the provenance of the four rates
+(M measured, D derived from $k_{\mathrm{pol}}$ and $K_{\mathrm{d}}$, A assumed, B an upper bound)
+and the source.}
+\label{tab:s1}
+\begin{ruledtabular}
+\scriptsize
+\begin{tabular}{lcccccccccc}
+Checkpoint & $x_{m}$ & $x_{w}$ & $e_{m}$ & $e_{w}$ & $F$ & $S$ & $\ell$ & stall & rates & ref. \\
+\hline
+T7 (n-0) & 0.023 & 2.9 & 400 & 0.025 & 126 & 16000 & 5.75$\times10^{-5}$ & 0.67 & MMMM & \cite{r13} \\\\
+Pol $\varepsilon$ p261N, C:A & 0.17 & 2.2 & 201 & 0.00625 & 12.9 & 32147 & 8.45$\times10^{-4}$ & 0.80 & MMDD & \cite{r15} \\\\
+Pol $\varepsilon$ p261N, C:T & 0.17 & 2.9 & 201 & 0.00253 & 17.1 & 79432 & 8.45$\times10^{-4}$ & 0.80 & MMDD & \cite{r15} \\\\
+Pol $\varepsilon$ p261N, C:C & 0.17 & 3 & 201 & 2.6$\times10^{-4}$ & 17.6 & 7.73$\times10^{5}$ & 8.45$\times10^{-4}$ & 0.83 & MMDD & \cite{r15} \\\\
+Pol $\varepsilon$ holo, C:A & 0.018 & 0.19 & 201 & 0.00625 & 10.6 & 32147 & 8.96$\times10^{-5}$ & 0.81 & MMAA & \cite{r16} \\\\
+Klenow, 9C & 7$\times10^{-4}$ & 0.0045 & 50 & 0.0102 & 6.43 & 4911 & 1.4$\times10^{-5}$ & 0.82 & MMMD & \cite{r17} \\\\
+Klenow, 9A ($\ge$) & 7$\times10^{-4}$ & 0.0082 & 50 & 2$\times10^{-5}$ & 11.7 & 2.5$\times10^{6}$ & 1.4$\times10^{-5}$ & 0.86 & MMMB & \cite{r17} \\\\
+Klenow, 13T ($\ge$) & 0.0015 & 0.0034 & 50 & 1$\times10^{-5}$ & 2.27 & 5$\times10^{6}$ & 3$\times10^{-5}$ & 0.95 & MMMB & \cite{r17} \\\\
+Pol $\gamma$, T:T & 0.05 & 0.4 & 37 & 0.0992 & 8 & 373 & 0.00135 & 0.74 & MMMD & \cite{r18} \\\\
+Pol $\gamma$, C:T & 0.05 & 0.31 & 37 & 0.0992 & 6.2 & 373 & 0.00135 & 0.76 & MMMD & \cite{r18} \\\\
+Pol $\gamma$, G:T & 0.05 & 0.57 & 37 & 0.0992 & 11.4 & 373 & 0.00135 & 0.71 & MMMD & \cite{r18} \\\\
+Pol $\gamma$, T:T, 25 µM & 0.05 & 0.4 & 37 & 0.0291 & 8 & 1270 & 0.00135 & 0.77 & MMMD & \cite{r18} \\\\
+RNA Pol III & 0.1 & 0.83 & 94 & 9.4$\times10^{-4}$ & 8.3 & 1$\times10^{5}$ & 0.00106 & 0.84 & MDAM & \cite{r19} \\\\
+Ribosome WT & 0.5 & 47 & 25 & 1.2 & 94 & 20.8 & 0.0196 & 0.40 & MMMM & \cite{r20} \\\\
+Ribosome rpsL & 0.41 & 46 & 14 & 0.49 & 112 & 28.6 & 0.0285 & 0.42 & MMMM & \cite{r20} \\\\
+Ribosome rpsD & 0.43 & 4 & 31 & 3.9 & 9.3 & 7.95 & 0.0137 & 0.48 & MMMM & \cite{r20} \\\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+
+\begin{table}[h]
+\caption{Networks with parallel routes against chains, at $F = 20$. The fork has edges $0\to1$, $0\to2$, $1\to3$, $2\to3$, discards from 1 and 2 and release from 3; the diamond has edges $0\to1$, $1\to2$, $1\to3$, $2\to4$, $3\to4$, discards from 1, 2 and 3 and release from 4. Columns: discriminating discards, the largest number of them crossed in series $\nu$, the error floor, the fitted exponent of $J/A$ in $\delta$, and the optimum $J/A$ at $\delta = 10^{-3}$.}
+\label{tab:s2}
+\begin{ruledtabular}
+\begin{tabular}{lccccc}
+Network & discards & $\nu$ & floor & exponent & $J/A$ at $\delta = 10^{-3}$ \\
+\hline
+Chain & 1 & 1 & $F^{-2}$ & 0.995 & 2.6282$\times10^{-4}$ \\
+Chain & 2 & 2 & $F^{-3}$ & 1.994 & 6.9139$\times10^{-8}$ \\
+Chain & 3 & 3 & $F^{-4}$ & 2.992 & 1.0777$\times10^{-11}$ \\
+Fork & 2 & 1 & $F^{-2}$ & 0.995 & 2.6282$\times10^{-4}$ \\
+Diamond & 3 & 2 & $F^{-3}$ & 1.994 & 6.9139$\times10^{-8}$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{table}[h]
+\caption{Discard-only comparison. For every checkpoint of Table~\ref{tab:s1}: the discard factor $F$, the gain $G$, the measured loss $\ell$, and the loss $\ell_{\mathrm{d}}$ = ($G - 1$)/($F - 1$) at which a checkpoint with the same $F$ and no stall would reach the same gain; ``none'' where $G \ge F$.}
+\label{tab:s3}
+\begin{ruledtabular}
+\scriptsize
+\begin{tabular}{lcccc}
+Checkpoint & $F$ & $G$ & $\ell$ & $\ell_{\mathrm{d}}$ \\
+\hline
+T7 (n-0) & 126 & 117 & 5.75$\times10^{-5}$ & 0.927 \\
+Pol $\varepsilon$ p261N, C:A & 12.9 & 353 & 8.45$\times10^{-4}$ & none \\
+Pol $\varepsilon$ p261N, C:T & 17.1 & 1.15e+03 & 8.45$\times10^{-4}$ & none \\
+Pol $\varepsilon$ p261N, C:C & 17.6 & 1.15$\times10^{4}$ & 8.45$\times10^{-4}$ & none \\
+Pol $\varepsilon$ holo, C:A & 10.6 & 31.4 & 8.95$\times10^{-5}$ & none \\
+Klenow, 9C & 6.43 & 1.44 & 1.40$\times10^{-5}$ & 0.0813 \\
+Klenow, 9A ($\ge$) & 11.7 & 411 & 1.40$\times10^{-5}$ & none \\
+Klenow, 13T ($\ge$) & 2.27 & 341 & 3.00$\times10^{-5}$ & none \\
+Pol $\gamma$, T:T & 8 & 5.03 & 1.35$\times10^{-3}$ & 0.575 \\
+Pol $\gamma$, C:T & 6.2 & 4.12 & 1.35$\times10^{-3}$ & 0.6 \\
+Pol $\gamma$, G:T & 11.4 & 6.74 & 1.35$\times10^{-3}$ & 0.552 \\
+Pol $\gamma$, T:T, 25 $\mu$M & 8 & 14.7 & 1.35$\times10^{-3}$ & none \\
+RNA Pol III & 8.3 & 883 & 1.06$\times10^{-3}$ & none \\
+Ribosome WT & 94 & 39.4 & 0.0196 & 0.413 \\
+Ribosome rpsL & 112 & 92.2 & 0.0285 & 0.82 \\
+Ribosome rpsD & 9.3 & 2 & 0.0137 & 0.12 \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\section*{S3. Engineered enzymes and a polymerase that cannot proofread}
+
+\begin{figure}[h]
+\includegraphics[width=\textwidth]{extended_data_fig1.png}
+\caption{(a) Exonuclease-to-polymerase activity ratio for seven \textit{Thermococcus aggregans}
+variants; the two with a measured error rate are in orange. (b) Fidelity gain against that ratio
+for those two, 7.9 and 8.1 across a threefold span of ratio. (c) The discard-only cap, $G$ at
+$S=1$, drawn as $G-1$ and grouped by machine class; the herpes polymerase UL30 lies above every
+DNA polymerase and below all three ribosome checkpoints. (d) Intramolecular transfer of the primer
+terminus from the polymerase to the exonuclease site against the separation of the two sites;
+bars span the published ranges. (e) The same cap applied to the discard factor of UL30 over the
+whole range of loss; in the shaded band excised nucleotides match inserted ones, and even there
+the gain reaches only 1.9 against a ceiling of 2.83.}
+\label{fig:s1}
+\end{figure}
+
+
+\section*{S4. Activity and the energetic bound}
+
+\noindent\textbf{Network.} The energetic bound of Ref.~\cite{r12} is stated for the core butterfly network: in each wing the states $p_{1}$ to $p_{K}$ and the free state, binding to and fall-off from every state, forward and backward rates between neighbors, detailed balance before driving, discrimination by a factor $\alpha$ on the fall-off rates alone, and the pair $p_{j} \to p_{j+1}$ of the two wings multiplied by $e^{\Delta\mu}$. With $\alpha = F$ and $K = m$ this is a subnetwork of the complete template of the Letter, so the activity law applies to it, with $\nu = K - 1$ when the first transition is the driven one ($j = 1$). In the notation of the Letter the bound of Ref.~\cite{r12} for $j = 1$ reads $\delta > e^{-\Delta\mu}(F^{\nu} - 1)$. On 20,000 random machines with $K = 3$, $F = 20$ and $\Delta\mu$ between 0.5 and 30 the smallest ratio of the error to that bound is 1.31.
+
+\noindent\textbf{Reach at fixed affinity.} At each $\Delta\mu$ the error was minimized over all admissible rates, from sixteen members of the one-parameter family of Ref.~\cite{r12} as starting points. The smallest distance $\delta_{\min}$ is in Table~\ref{tab:s4} and Fig.~\ref{fig:s2}a. The least-squares slope of ln $\delta_{\min}$ on $\Delta\mu$ from 20 to 40 is $-0.5000$ for $\nu = 1$ and $-0.3337$ for $\nu = 2$, against $-1/(\nu + 1)$, with prefactors 8.50 and 21.6: $\delta_{\min} \simeq c\,e^{-\Delta\mu/(\nu+1)}$, so a distance $\delta$ needs $\Delta\mu \ge (\nu + 1)$ ln($c/\delta$).
+
+\noindent\textbf{Activity at fixed affinity.} For $K = 3$ the ratio $J/A$ was maximized over all admissible rates at fixed error and fixed $\Delta\mu$, by sequential quadratic programming started from the minimizer above, from members of the same family and from the optimum at the previous distance. Table~\ref{tab:s5} and Fig.~\ref{fig:s2}b give the optimum divided by the law (1/4)[$\delta$/($\nu$(1 $- 1/F$))]$^{\nu}$. Well above $\delta_{\min}$ the optimum follows the law, and it falls to zero at $\delta_{\min}$.
+
+\noindent\textbf{Entropy production.} Only the driven pair breaks detailed balance, so $\sigma = \Delta\mu\,(j_{R} + j_{W})$, with $j$ the net current on the driven transition of each wing; on the random machines the two sides agree to $3e-07$. In each wing that current crosses three disjoint sets of edges, the spoke of $p_{1}$, the driven edge and the spokes of $p_{2}$ to $p_{K}$, so $A \ge 3(j_{R} + j_{W})$ and $\sigma \le A\,\Delta\mu/3$; the smallest value of $A\,\Delta\mu/(3\sigma)$ found is 1.0009. At $\Delta\mu = 40$ and $\delta = 10^{-2}$ the optimum spends 1.48$\times10^{5}$ transitions and 8.06$\times10^{3}$ $k_{\mathrm{B}}T$ for each correct product.
+
+\begin{table}[h]
+\caption{Smallest distance to the floor $\delta_{\min}$ reached at affinity $\Delta\mu$ (in $k_{\mathrm{B}}T$) with one driven transition per wing, $j = 1$ and $F = 20$, for $\nu = 1$ and $\nu = 2$, beside the bound $e^{-\Delta\mu}(F^{\nu} - 1)$ of Ref.~\cite{r12}.}
+\label{tab:s4}
+\begin{ruledtabular}
+\begin{tabular}{ccccc}
+$\Delta\mu$ & $\delta_{\min}$, $\nu = 1$ & bound, $\nu = 1$ & $\delta_{\min}$, $\nu = 2$ & bound, $\nu = 2$ \\
+\hline
+10 & 5.80$\times10^{-2}$ & 8.63$\times10^{-4}$ & 9.70$\times10^{-1}$ & 1.81$\times10^{-2}$ \\
+15 & 4.70$\times10^{-3}$ & 5.81$\times10^{-6}$ & 1.51$\times10^{-1}$ & 1.22$\times10^{-4}$ \\
+20 & 3.86$\times10^{-4}$ & 3.92$\times10^{-8}$ & 2.74$\times10^{-2}$ & 8.22$\times10^{-7}$ \\
+25 & 3.17$\times10^{-5}$ & 2.64$\times10^{-10}$ & 5.14$\times10^{-3}$ & 5.54$\times10^{-9}$ \\
+30 & 2.60$\times10^{-6}$ & 1.78$\times10^{-12}$ & 9.69$\times10^{-4}$ & 3.73$\times10^{-11}$ \\
+35 & 2.13$\times10^{-7}$ & 1.20$\times10^{-14}$ & 1.83$\times10^{-4}$ & 2.52$\times10^{-13}$ \\
+40 & 1.75$\times10^{-8}$ & 8.07$\times10^{-17}$ & 3.46$\times10^{-5}$ & 1.70$\times10^{-15}$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{table}[h]
+\caption{Optimum $J/A$ at fixed affinity divided by the activity law, for $\nu = 2$ and $F = 20$. Columns are $\Delta\mu$ in $k_{\mathrm{B}}T$; a dash marks a distance below $\delta_{\min}$.}
+\label{tab:s5}
+\begin{ruledtabular}
+\begin{tabular}{cccccc}
+$\delta$ & 20 & 25 & 30 & 35 & 40 \\
+\hline
+1.00$\times10^{-1}$ & 0.451 & 0.769 & 0.838 & 0.852 & 0.854 \\
+5.62$\times10^{-2}$ & 0.240 & 0.755 & 0.883 & 0.908 & 0.913 \\
+3.16$\times10^{-2}$ & 0.017 & 0.666 & 0.893 & 0.939 & 0.948 \\
+1.78$\times10^{-2}$ & -- & 0.491 & 0.868 & 0.952 & 0.968 \\
+1.00$\times10^{-2}$ & -- & 0.232 & 0.802 & 0.948 & 0.977 \\
+5.62$\times10^{-3}$ & -- & 0.007 & 0.679 & 0.927 & 0.979 \\
+3.16$\times10^{-3}$ & -- & -- & 0.478 & 0.883 & 0.973 \\
+1.78$\times10^{-3}$ & -- & -- & 0.206 & 0.802 & 0.959 \\
+1.00$\times10^{-3}$ & -- & -- & 0.001 & 0.666 & 0.931 \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{figure}[h]
+\includegraphics[width=\textwidth]{extended_data_fig2.png}
+\caption{Activity and affinity in the butterfly network with one driven transition per wing, $F = 20$. (a) Smallest distance to the floor against affinity for $\nu = 1$ (circles) and $\nu = 2$ (squares), with least-squares fits from 20 $k_{\mathrm{B}}T$ up (solid) and the energetic bound of Ref.~\cite{r12} (dashed). (b) Optimum $J/A$ at fixed affinity divided by the activity law, against the distance $\delta$, for $\nu = 2$; each curve is labeled by its affinity and ends at the last distance it reaches.}
+\label{fig:s2}
+\end{figure}
+
+\begin{thebibliography}{33}
+\bibitem{r1} J. J. Hopfield, Kinetic proofreading: A new mechanism for reducing errors in biosynthetic processes requiring high specificity, Proc. Natl. Acad. Sci. U.S.A. \textbf{71}, 4135 (1974).
+\bibitem{r2} J. Ninio, Kinetic amplification of enzyme discrimination, Biochimie \textbf{57}, 587 (1975).
+\bibitem{r3} R. R. Freter and M. A. Savageau, Proofreading systems of multiple stages for improved accuracy of biological discrimination, J. Theor. Biol. \textbf{85}, 99 (1980).
+\bibitem{r4} C. H. Bennett, Dissipation-error tradeoff in proofreading, BioSystems \textbf{11}, 85 (1979).
+\bibitem{r5} M. Ehrenberg and C. Blomberg, Thermodynamic constraints on kinetic proofreading in biosynthetic pathways, Biophys. J. \textbf{31}, 333 (1980).
+\bibitem{r6} A. Murugan, D. A. Huse, and S. Leibler, Speed, dissipation, and error in kinetic proofreading, Proc. Natl. Acad. Sci. U.S.A. \textbf{109}, 12034 (2012).
+\bibitem{r7} P. Sartori and S. Pigolotti, Thermodynamics of error correction, Phys. Rev. X \textbf{5}, 041039 (2015).
+\bibitem{rWong} F. Wong, A. Amir, and J. Gunawardena, Energy-speed-accuracy relation in complex networks for biological discrimination, Phys. Rev. E \textbf{98}, 012420 (2018).
+\bibitem{rYu} Q. Yu, A. B. Kolomeisky, and O. A. Igoshin, The energy cost and optimal design of networks for biological discrimination, J. R. Soc. Interface \textbf{19}, 20210883 (2022).
+\bibitem{rBanerjee} K. Banerjee, A. B. Kolomeisky, and O. A. Igoshin, Elucidating interplay of speed and accuracy in biological error correction, Proc. Natl. Acad. Sci. U.S.A. \textbf{114}, 5183 (2017).
+\bibitem{r8} V. Lecomte, C. Appert-Rolland, and F. van Wijland, Thermodynamic formalism for systems with Markov dynamics, J. Stat. Phys. \textbf{127}, 51 (2007).
+\bibitem{r9} J. P. Garrahan, Simple bounds on fluctuations and uncertainty relations for first-passage times of counting observables, Phys. Rev. E \textbf{95}, 032134 (2017).
+\bibitem{r10} I. Di Terlizzi and M. Baiesi, Kinetic uncertainty relation, J. Phys. A \textbf{52}, 02LT03 (2019).
+\bibitem{r11} W. D. Pi\~neros and T. Tlusty, Kinetic proofreading and the limits of thermodynamic uncertainty, Phys. Rev. E \textbf{101}, 022415 (2020).
+\bibitem{r26} M. Johansson, J. Zhang, and M. Ehrenberg, Genetic code translation displays a linear trade-off between efficiency and accuracy of tRNA selection, Proc. Natl. Acad. Sci. U.S.A. \textbf{109}, 131 (2012).
+\bibitem{rSF79} M. A. Savageau and R. R. Freter, On the evolution of accuracy and cost of proofreading tRNA aminoacylation, Proc. Natl. Acad. Sci. U.S.A. \textbf{76}, 4507 (1979).
+\bibitem{r12} U. \c{C}etiner, Where energy is spent sets the depth of kinetic proofreading, arXiv:2608.25748.
+\bibitem{rSP13} P. Sartori and S. Pigolotti, Kinetic versus energetic discrimination in biological copying, Phys. Rev. Lett. \textbf{110}, 188101 (2013).
+\bibitem{rFersht} A. R. Fersht, J. W. Knill-Jones, and W.-C. Tsui, Kinetic basis of spontaneous mutation: Misinsertion frequencies, proofreading specificities and cost of proofreading by DNA polymerases of \textit{Escherichia coli}, J. Mol. Biol. \textbf{156}, 37 (1982).
+\bibitem{r13} T. L. Dangerfield, S. Kirmizialtin, and K. A. Johnson, Substrate specificity and proposed structure of the proofreading complex of T7 DNA polymerase, J. Biol. Chem. \textbf{298}, 101627 (2022).
+\bibitem{r14} M. J. Donlin, S. S. Patel, and K. A. Johnson, Kinetic partitioning between the exonuclease and polymerase sites in DNA error correction, Biochemistry \textbf{30}, 538 (1991).
+\bibitem{r15} W. J. Zahurancik, S. J. Klein, and Z. Suo, Significant contribution of the 3$'\to$5$'$ exonuclease activity to the high fidelity of nucleotide incorporation catalyzed by human DNA polymerase $\epsilon$, Nucleic Acids Res. \textbf{42}, 13853 (2014).
+\bibitem{r16} W. J. Zahurancik and Z. Suo, Comparison of the kinetic parameters of the truncated catalytic subunit and holoenzyme of human DNA polymerase $\epsilon$, DNA Repair \textbf{29}, 16 (2015).
+\bibitem{r17} R. D. Kuchta, P. Benkovic, and S. J. Benkovic, Kinetic mechanism whereby DNA polymerase I (Klenow) replicates DNA with high fidelity, Biochemistry \textbf{27}, 6716 (1988).
+\bibitem{r18} A. A. Johnson and K. A. Johnson, Exonuclease proofreading by human mitochondrial DNA polymerase, J. Biol. Chem. \textbf{276}, 38097 (2001).
+\bibitem{r19} N. Alic \textit{et al.}, Selectivity and proofreading both contribute significantly to the fidelity of RNA polymerase III transcription, Proc. Natl. Acad. Sci. U.S.A. \textbf{104}, 10400 (2007).
+\bibitem{r20} H. S. Zaher and R. Green, Hyperaccurate and error-prone ribosomes exploit distinct mechanisms during tRNA selection, Mol. Cell \textbf{39}, 110 (2010).
+\bibitem{r21} J. Zhang, K.-W. Ieong, M. Johansson, and M. Ehrenberg, Accuracy of initial codon selection by aminoacyl-tRNAs on the mRNA-programmed bacterial ribosome, Proc. Natl. Acad. Sci. U.S.A. \textbf{112}, 9602 (2015).
+\bibitem{r22} M. J. Longley, D. Nguyen, T. A. Kunkel, and W. C. Copeland, The fidelity of human DNA polymerase $\gamma$ with and without exonucleolytic proofreading and the p55 accessory subunit, J. Biol. Chem. \textbf{276}, 38555 (2001).
+\bibitem{r23} K. Bebenek, C. M. Joyce, M. P. Fitzgerald, and T. A. Kunkel, The fidelity of DNA synthesis catalyzed by derivatives of \textit{Escherichia coli} DNA polymerase I, J. Biol. Chem. \textbf{265}, 13878 (1990).
+\bibitem{r24} T. A. Kunkel, S. S. Patel, and K. A. Johnson, Error-prone replication of repeated DNA sequences by T7 DNA polymerase in the absence of its processivity subunit, Proc. Natl. Acad. Sci. U.S.A. \textbf{91}, 6830 (1994).
+\bibitem{r25} L. C. Kroutil, K. Register, K. Bebenek, and T. A. Kunkel, Exonucleolytic proofreading during replication of repetitive DNA, Biochemistry \textbf{35}, 1046 (1996).
+\end{thebibliography}
+\end{document}
