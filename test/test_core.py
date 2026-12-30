@@ -312,8 +312,10 @@ def test_converse_near_the_limit():
 
 
 def test_stalling_equals_discard_with_F_times_S():
-    """Theorem 6: stalling == discard-only with F_i = F S_i; monotone in F_i;
-    T7: discard alone caps the gain far below the observed 1e4."""
+    """The ERROR of a stalled machine is that of a discard-only machine with
+    F_i = F S_i, on an arbitrary rate matrix, and it is monotone in F_i.  The
+    current and the traffic are NOT preserved; test_stalling_moves_the_fluxes
+    covers those.  T7: discard alone caps the gain far below the observed 1e4."""
     import importlib.util, os
     here = os.path.join(os.path.dirname(__file__), "..", "checks")
     spec = importlib.util.spec_from_file_location("stalling", os.path.join(here, "stalling.py"))
@@ -325,6 +327,32 @@ def test_stalling_equals_discard_with_F_times_S():
     loss = 1 - (1 / (1 + 0.023 / 400)) ** 3
     assert t7.max_gain(1348, loss, 3) < 1.3
     assert t7.max_gain(126 * 1.6e4, loss, 3) > 1e4
+
+
+def test_stalling_moves_the_fluxes():
+    """Stalling is not free in the fluxes.  In one normalised chain the
+    throughput and the activity both fall, the activity faster, so J/A rises;
+    with m = 2, where only one checkpoint stalls, J/A is exactly unchanged.
+    The old Theorem 6 said all three were untouched, which came of normalising
+    the two branches separately."""
+    import importlib.util, os
+    here = os.path.join(os.path.dirname(__file__), "..", "checks")
+    spec = importlib.util.spec_from_file_location("stalling", os.path.join(here, "stalling.py"))
+    st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
+
+    st.check_closed_form()
+    st.check_m2_is_exactly_flat()
+
+    dJ, dA, dR, dec = st.check_stalling_is_not_flux_preserving()
+    assert dJ < 0 and dA < 0 and dR > 0
+    assert abs(dA) > abs(dJ)
+    assert dec < -11
+
+    lo, hi = st.check_ratio_never_falls()
+    assert lo > 0 and 0.23 < hi < 0.25
+
+    for m, slope in st.check_error_slope().items():
+        assert abs(slope + (m - 1)) < 0.01
 
 
 def test_efficiency_plane_law():

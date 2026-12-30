@@ -16,6 +16,12 @@ The version submitted to Physical Review Letters.
   noise there.
 - Corrected the range of the `J/A` rise over `F = 5..100` and
   `x/e = 0.005..0.5`: it is 0.007% to 23.7%, not 0.2% to 20%.
+- Restored, in `checks/stalling.py`, the part of the old Theorem 6 that is
+  true: the error of a stalled machine is that of a discard-only machine with
+  `F_i = F S_i`, on an arbitrary rate matrix. The old check obtained the
+  current and the traffic by normalising the two branches separately, as if
+  they were two machines rather than two branches of one, which is why it saw
+  them unchanged. `test_stalling_moves_the_fluxes` now covers the fluxes.
 - Added the manuscript sources under `manuscript/`.
 - Removed `docs/CLAUDE_CHAT_BUNDLE.md` and `docs/MANUSCRIPT_BRIEF.md`, which
   were scaffolding for drafting the paper and are superseded by it.

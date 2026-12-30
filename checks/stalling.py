@@ -12,9 +12,14 @@ rational solve of the same chain rather than a floating-point one.
 
 Run:  python checks/stalling.py
 """
+import os
+import sys
 from fractions import Fraction as Fr
 
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import converse as cv  # noqa: E402
 
 
 # ----------------------------------------------------------------- the chain
@@ -100,6 +105,56 @@ def flux_and_activity(m, F, S, u=1.0, e=1.0, x=0.05, kb=1.0):
     pi = np.linalg.lstsq(M, rhs, rcond=None)[0]
     fwd = u if m == 1 else e
     return pi[R(m)] * fwd, float((pi[:, None] * Q).sum())
+
+
+# ------------------------------------------------- the F_eff = F S identity
+# This part of the old Theorem 6 survives: a stalled machine has the ERROR of a
+# discard-only machine with F_i = F S_i, on an arbitrary rate matrix.  What did
+# not survive is the claim about the current and the traffic, which the old
+# check obtained by normalising the two branches separately, as if they were two
+# machines rather than two branches of one.
+
+def stalled_eps(K, m, F, S):
+    """Error ratio of the stalled machine on an arbitrary rate matrix K."""
+    KW = K.copy()
+    KW[1:, 1:] /= np.asarray(S)[:, None]
+    KW[1:, 0] *= F
+    return cv.stat(KW)[m] / np.asarray(S)[-1] / cv.stat(K)[m]
+
+
+def discard_only_eps(K, m, Fi):
+    """Error ratio of the discard-only machine with per-state discrimination."""
+    KW = K.copy()
+    KW[1:, 0] *= Fi
+    return cv.stat(KW)[m] / cv.stat(K)[m]
+
+
+def equivalence(n, seed):
+    """Worst log discrepancy of the error over n random networks: uniform S,
+    per-state S_i, and the monotonicity of the error in F_i."""
+    rng = np.random.default_rng(seed)
+    worst = worst_h = worst_mon = 0.0
+    for _ in range(n):
+        m = int(rng.integers(2, 6))
+        F = np.exp(rng.uniform(0.5, 7))
+        K = np.exp(rng.normal(0, 3, (m + 1, m + 1)))
+        np.fill_diagonal(K, 0)
+
+        S = np.full(m, np.exp(rng.uniform(0, 8)))
+        worst = max(worst, abs(np.log(stalled_eps(K, m, F, S)
+                                     / discard_only_eps(K, m, F * S[0]))))
+
+        S = np.exp(rng.uniform(0, 8, m))
+        worst_h = max(worst_h, abs(np.log(stalled_eps(K, m, F, S)
+                                          / discard_only_eps(K, m, F * S))))
+
+        Fi = np.exp(rng.uniform(0.5, 7, m))
+        k = rng.integers(m)
+        Fj = Fi.copy()
+        Fj[k] *= 1 + rng.uniform(0, 5)
+        worst_mon = max(worst_mon, np.log(discard_only_eps(K, m, Fj)
+                                          / discard_only_eps(K, m, Fi)))
+    return worst, worst_h, worst_mon
 
 
 # --------------------------------------------------------------- the checks
