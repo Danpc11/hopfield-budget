@@ -7,7 +7,14 @@ abstract: >-
   epistasis between proofreading and mismatch repair as the second moment of the
   same constraint.
 authors:
-  - family-names: "<FAMILY NAME>"
-    given-names: "<GIVEN NAME>"
-version: 0.1.0
+  - family-names: "Tovar"
+    given-names: "Hugo"
+  - family-names: "Vazquez-Victorio"
+    given-names: "Genaro"
+  - family-names: "Cervera"
+    given-names: "Alejandra"
+  - family-names: "Perez Calixto"
+    given-names: "Daniel"
+    orcid: "https://orcid.org/0009-0004-3988-1260"
+version: 1.0-prl
 license: MIT

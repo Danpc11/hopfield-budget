@@ -411,7 +411,8 @@ $(J,\Delta\mu)$ can be at fixed activity. They are companions, not competitors.
 | $\varepsilon F^m\ge(1-c\,h^{1/(m-1)})^{-(m-1)}$, $h=P(\text{reach }m)$ (Theorem 3) | proven, all $m$, all $R$ | exact hazard identity |
 | Last checkpoint: $\theta/s\le F(R-1)/(F-R)$ (Theorem 4) | proven | |
 | Converse for productive-edge $J$ (Theorem 5) | proven, all $m$ | $J\le\tfrac A4G(R)[1+O(\delta^2)]$ |
-| Stalling enters as $F\to F\max_iS_i$ (Theorem 6) | proven | exact for uniform $S$; `checks/stalling.py` |
+| Stalling: error enters as $F\to F\max_iS_i$ (Theorem 6) | proven | exact for uniform $S$; `checks/stalling.py` |
+| Stalling: $J$ and $A$ both fall, $J/A$ rises (Theorem 6) | proven at $m=2$ (exactly flat), measured for $m\ge3$ | `checks/stalling.py` |
 | T7 exonuclease: discard alone caps the gain at 1.25 | derived from data | observed ~$10^4$ needs stalling; `checks/t7.py` |
 | Ribosome: discard alone caps each step at 1.04–2.9 | derived from data | observed 18–39; `checks/ribosome.py` |
 | Polymerases: T7 > Pol ε > Pol γ in fidelity per correct nucleotide lost | derived from data | all 67–83% stalling; `checks/polymerases.py` |
@@ -853,7 +854,7 @@ everything in throughput when they are used to reach the limit.
 
 ## 11. Stalling, and DNA polymerase
 
-### Theorem 6: stalling is free in activity
+### Theorem 6: stalling buys accuracy without spending activity
 
 The template discriminates only by discard: every W rate into 0 is $F$ times the R
 rate, every other W rate equals its R rate. Real proofreaders also *stall*: a
@@ -863,36 +864,59 @@ and divide every other move out of bound state $i$ (to $j\ge1$), and the
 product step out of $m$, by a stall factor $S_i\ge1$. Define the error by the
 product fluxes, $\varepsilon=(\pi_W(m)/S_m)/\pi_R(m)$.
 
-**Theorem 6.** (i) The stalled machine has exactly the error, the productive
-current and the traffic of the discard-only machine with state-dependent
-discrimination $F_i=F S_i$. (ii) For a discard-only machine with
-$F_i\le F_{\max}$, the error and the W traffic are at least those with all
-$F_i=F_{\max}$. Hence Theorems 1–5 hold for stalling machines with
-$F\to F_{\rm eff}=F\max_iS_i$, and exactly with $F\to FS$ when $S_i\equiv S$.
+**Theorem 6.** (i) The stalled machine has exactly the **error** of the
+discard-only machine with state-dependent discrimination $F_i=F S_i$. (ii) For a
+discard-only machine with $F_i\le F_{\max}$, the error and the W traffic are at
+least those with all $F_i=F_{\max}$. Hence $\varepsilon$ enters Theorems 1–5
+with $F\to F_{\rm eff}=F\max_iS_i$, and exactly with $F\to FS$ when
+$S_i\equiv S$.
 
-*Proof.* (i) In W, the generator of the stalled machine is
-$Q'=DQ_F$, where $Q_F$ is the generator of the discard-only machine with
-$F_i=FS_i$ and $D={\rm diag}(1,1/S_1,\dots,1/S_m)$. Hence
-$\pi'=\pi_F D^{-1}$: occupancies of bound states grow by $S_i$ and the
-occupancy of 0 is unchanged. Every flux $\pi'_iQ'_{ij}=\pi_{F,i}Q_{F,ij}$ is
-unchanged, so traffic is unchanged, and the product flux out of $m$,
-$\pi'_m k/S_m=\pi_{F,m}k$, is that of the discard-only machine. R is untouched.
-(ii) Write the discard rate $F_{\max}k_{i0}$ as $F_ik_{i0}+(F_{\max}-F_i)k_{i0}$:
-an extra killing clock. Coupled on the same path, each W excursion from 0 is
-cut short at the first ring of the extra clock, so its time in every bound
-state and its number of jumps can only fall. The occupancy of $m$ relative to
-0 and the W traffic are monotone in each $F_i$. Theorem 3 bounds $\varepsilon$
-from below in terms of $h$, which lives in R; Theorems 2 and 5 bound
-$J/\text{traffic}$ by a function increasing in $R$; both survive the
-replacement. $\square$
+*Proof.* (i) In W, the generator of the stalled machine is $Q'=DQ_F$, where
+$Q_F$ is the generator of the discard-only machine with $F_i=FS_i$ and
+$D={\rm diag}(1,1/S_1,\dots,1/S_m)$. The **unnormalised** weights satisfy
+$w'=\pi_F D^{-1}$, so $w'_i=\pi_{F,i}S_i$ on bound states, and every
+unnormalised flux $w'_iQ'_{ij}=\pi_{F,i}Q_{F,ij}$ is that of the discard-only
+machine. The error is a ratio of two such fluxes, so the normalisation cancels
+and (i) follows. (ii) Write the discard rate $F_{\max}k_{i0}$ as
+$F_ik_{i0}+(F_{\max}-F_i)k_{i0}$: an extra killing clock. Coupled on the same
+path, each W excursion from 0 is cut short at the first ring of the extra
+clock, so its time in every bound state and its number of jumps can only fall.
+The occupancy of $m$ relative to 0 and the W traffic are monotone in each
+$F_i$. $\square$
 
-Stalling costs time, not activity: a stalled complex waits without jumping.
-Its only price is that the enzyme is held while it waits, which matters in
-proportion to how often it holds a wrong intermediate. Audit:
-`checks/stalling.py` (`data/dec2026/stalling.json`): equivalence to
-$10^{-14}$ on 2000 random machines with uniform and per-state stalls;
-monotonicity never violated; Theorems 2 and 3 with $F_{\max}$ under adversarial
-search, worst $-1\times10^{-7}$ and $+9\times10^{-16}$ (rounding).
+**What the normalisation costs.** An earlier version of this section claimed
+that the current and the traffic were unchanged as well. They are not, and the
+error was to read $\pi'=\pi_FD^{-1}$ as a distribution. It is not one: it sums
+to $Z=\sum_i\pi_{F,i}S_i>1$, and the stationary distribution is $w'/Z$. Dividing
+by $Z$ is not free, and it does not divide R and W alike, because the two
+branches share one normalisation: stalling raises the occupancy of the W bound
+states, which takes weight from R and from 0. In one normalised chain both the
+throughput and the activity fall, the activity by more, so
+
+$$\frac{J}{A}\ \text{rises, and never falls.}$$
+
+At $m=2$, where only one checkpoint stalls, $J/A$ is **exactly** unchanged; for
+$m\ge3$ it rises strictly. With $m=4$, $F=20$, a discard rate one twentieth of
+the advance rate and $S=10^4$: the throughput falls by 1.1%, the activity by
+6.0%, their ratio rises by 5.2%, and the error falls 11.1 decades. Over $F$ from
+5 to 100 and discard-to-advance ratios from 0.005 to 0.5 at $m=4$, the rise runs
+from 0.007% to 23.7%, largest at small $F$ and a small discard rate.
+
+This is the sense in which stalling is cheap: it costs time, not transitions,
+and time is not the budget. It is not free in the fluxes.
+
+Audit: `checks/stalling.py`. The closed form
+
+$$\varepsilon=\left(\frac{e+x}{e+SFx}\right)^{m-1}\frac{u+x}{u+Fx}$$
+
+is checked against an **exact rational** solve of the same chain, by Gaussian
+elimination over `fractions.Fraction`, and agrees exactly over $m=2..5$,
+$F=5..100$, $S=1..10^4$ and $x/e=0.005..0.5$. Exact arithmetic is used because
+at large $S$ the error ratio falls below $10^{-40}$, which double precision
+cannot resolve: a floating-point solve returns noise there, and a check built on
+one passes while testing nothing. The $F_{\rm eff}=FS$ identity of (i) is checked
+to $2\times10^{-15}$ on 300 random rate matrices with uniform and per-state
+stalls, and the monotonicity of (ii) is never violated.
 
 ### T7 DNA polymerase
 
@@ -951,7 +975,7 @@ wild type, polymix 5 mM Mg²⁺. $^b$ Wohlgemuth, Pohl & Rodnina, *EMBO J.*
 
 The ribosome is not a Hopfield discard machine either: in both of its stages
 most of the selectivity is a slower forward step for the wrong substrate
-(induced fit), which Theorem 6 makes free in activity. Johansson, Zhang &
+(induced fit), which by Theorem 6 costs no transitions. Johansson, Zhang &
 Ehrenberg, *PNAS* 109:131 (2012), doi:10.1073/pnas.1116480109, measure a
 linear trade-off between cognate efficiency and accuracy in initial
 selection, $(k_{cat}/K_m)^c=k_a(d-A)/(d-1)$; for a single step our $m=2$ law
@@ -1180,7 +1204,7 @@ misinsertions are rare (~$10^{-5}$–$10^{-4}$ before proofreading).
 
 **The loss a proofreader should accept** (`checks/optimal_loss.py`). Suppose
 discard discrimination is capped at $F_{\max}$ by binding energetics, stalling
-is free in activity (Theorem 6) but costs occupancy, and each discard destroys
+spends no transitions (Theorem 6) but costs occupancy, and each discard destroys
 material worth $c$ right dwell times. At a target gain $G$ the law fixes
 $FS=1+(G-1)/\ell$; discard is never slower than stall at fixed $FS$, so
 $F=F_{\max}$ and the rest is stall. Minimising material plus time per right
